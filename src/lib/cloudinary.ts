@@ -45,6 +45,12 @@ export async function fetchCloudinaryUsage(cloudName: string, apiKey: string, ap
 }
 
 export async function getCloudinaryAccountsFromDB(): Promise<CloudinaryAccount[]> {
+  // 1. Prioritize Environment Variables (Zero DB Secret Exposure)
+  if (accounts && accounts.length > 0) {
+    return accounts;
+  }
+
+  // 2. Fallback to SystemSetting in DB only if environment variable is not defined
   try {
     const { prisma } = await import("@/lib/prisma");
     const setting = await prisma.systemSetting.findUnique({ where: { key: "CLOUDINARY_ACCOUNTS" } });
@@ -54,7 +60,7 @@ export async function getCloudinaryAccountsFromDB(): Promise<CloudinaryAccount[]
   } catch (e) {
     console.error("Failed to fetch CLOUDINARY_ACCOUNTS from DB", e);
   }
-  return accounts;
+  return [];
 }
 
 /**

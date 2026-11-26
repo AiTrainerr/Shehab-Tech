@@ -188,6 +188,22 @@ export async function uploadVoiceRecording(
     })
 
     const buffer = Buffer.from(await audioFile.arrayBuffer())
+
+    // ─── SERVER-SIDE AUDIO INTEGRITY & MAGIC BYTES CHECK ───
+    const MAX_AUDIO_BYTES = 50 * 1024 * 1024 // 50MB
+    if (buffer.length === 0 || buffer.length > MAX_AUDIO_BYTES) {
+      return { success: false, error: "حجم الملف الصوتي غير صالح أو تجاوز الحد المسموح به" }
+    }
+
+    const isWav = buffer.length >= 12 && buffer[0] === 0x52 && buffer[1] === 0x49 && buffer[2] === 0x46 && buffer[3] === 0x46
+    const isWebm = buffer.length >= 4 && buffer[0] === 0x1A && buffer[1] === 0x45 && buffer[2] === 0xDF && buffer[3] === 0xA3
+    const isOgg = buffer.length >= 4 && buffer[0] === 0x4F && buffer[1] === 0x67 && buffer[2] === 0x67 && buffer[3] === 0x53
+    const isMp3 = (buffer.length >= 3 && buffer[0] === 0x49 && buffer[1] === 0x44 && buffer[2] === 0x33) || (buffer.length >= 2 && buffer[0] === 0xFF && (buffer[1] & 0xE0) === 0xE0)
+    const isM4a = buffer.length >= 8 && buffer[4] === 0x66 && buffer[5] === 0x74 && buffer[6] === 0x79 && buffer[7] === 0x70
+
+    if (!isWav && !isWebm && !isOgg && !isMp3 && !isM4a) {
+      return { success: false, error: "صيغة الملف الصوتي غير مدعومة أو تالفة" }
+    }
     
     // User folder: ID_FirstName_LastName_Age_Gender
     const ageStr = dbUser.age ? dbUser.age.toString() : 'N-A'
@@ -210,14 +226,41 @@ export async function uploadVoiceRecording(
     if (sentence.project.customFileNaming) {
       let customName = sentence.project.customFileNaming
         .replace(/\[speakerCode\]/g, application?.speakerCode || "UNKNOWN")
-        .replace(/\[audioId\]/g, sentence.audioId || paddedOrder)
+        .replace(/\[firstName\]/g, dbUser.firstName || "")
+        .replace(/\[lastName\]/g, dbUser.lastName || "")
         .replace(/\[gender\]/g, dbUser.gender === "MALE" ? "Male" : dbUser.gender === "FEMALE" ? "Female" : "Unknown")
         .replace(/\[age\]/g, ageStr)
-        .replace(/\[order\]/g, paddedOrder)
+        .replace(/\[audioId\]/g, sentence.audioId || paddedOrder)
+
+      // Handle order formatting with zero-padding
+      if (/^0+1$/i.test(customName.trim())) {
+        customName = String(sentence.order).padStart(customName.trim().length, "0")
+      } else {
+        customName = customName.replace(/\[order[:_](\d+)\]/gi, (_, digits) => {
+          const pad = Math.max(1, parseInt(digits, 10) || 1)
+          return String(sentence.order).padStart(pad, "0")
+        })
+        customName = customName.replace(/\[(0+1)\]/g, (_, token) => {
+          const pad = token.length
+          return String(sentence.order).padStart(pad, "0")
+        })
+        customName = customName.replace(/(0+)\[order\]/gi, (_, zeros) => {
+          const pad = zeros.length + 1
+          return String(sentence.order).padStart(pad, "0")
+        })
+        customName = customName.replace(/\[order\]/gi, sentence.order.toString())
+        customName = customName.replace(/(^|[^0-9])(0+1)($|[^0-9])/g, (_, pre, token, post) => {
+          return `${pre}${String(sentence.order).padStart(token.length, "0")}${post}`
+        })
+      }
+
+      // Remove any literal brackets [ or ]
+      customName = customName.replace(/[\[\]]/g, "")
         
       // SAFEGUARD: If the user's custom name does NOT include any unique identifier per sentence
-      // (like order or audioId), they will overwrite each other. Force append the order to prevent this.
-      if (!sentence.project.customFileNaming.includes('[audioId]') && !sentence.project.customFileNaming.includes('[order]')) {
+      // (like order or audioId or [001] etc), they will overwrite each other. Force append the order to prevent this.
+      const hasUniqueToken = /\[(audioId|order|0+1|order[:_]\d+)\]|0+\[order\]|^0+1$/i.test(sentence.project.customFileNaming)
+      if (!hasUniqueToken) {
         customName = `${customName}_${sentenceIdString}`
       }
       

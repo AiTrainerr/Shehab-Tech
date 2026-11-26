@@ -2,13 +2,32 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Shield, MessageSquare, Mic2, XCircle, X } from "lucide-react"
-import { updateModeratorPermissions, removeSupervisorProject } from "@/app/actions/users"
+import { Shield, MessageSquare, Mic2, XCircle, X, Check, Clock, AlertCircle, Plus } from "lucide-react"
+import { updateModeratorPermissions, removeSupervisorProject, assignModeratorProject } from "@/app/actions/users"
+import { approveProjectReviewRequest, rejectProjectReviewRequest } from "@/app/actions/permissions"
 import { useRouter } from "next/navigation"
 
 interface Project {
   id: string
   title: string
+}
+
+export interface ReviewRequest {
+  id: string
+  userId: string
+  projectId: string
+  status: string
+  createdAt: Date | string
+  user: {
+    id: string
+    firstName: string
+    lastName: string
+    email: string
+  }
+  project: {
+    id: string
+    title: string
+  }
 }
 
 interface Supervisor {
@@ -30,10 +49,12 @@ interface Supervisor {
 
 export function AdminSupervisorsClient({ 
   supervisors, 
-  projects 
+  projects,
+  pendingRequests = []
 }: { 
   supervisors: Supervisor[]
   projects: Project[] 
+  pendingRequests?: ReviewRequest[]
 }) {
   const router = useRouter()
   const [loadingId, setLoadingId] = React.useState<string | null>(null)
@@ -58,8 +79,100 @@ export function AdminSupervisorsClient({
     setLoadingId(null)
   }
 
+  const handleApproveRequest = async (requestId: string) => {
+    setLoadingId(`req-approve-${requestId}`)
+    try {
+      const res = await approveProjectReviewRequest(requestId)
+      if (res.success) {
+        router.refresh()
+      } else {
+        alert(res.error || "Failed to approve request")
+      }
+    } catch (e: any) {
+      alert(e?.message || "Error approving request")
+    } finally {
+      setLoadingId(null)
+    }
+  }
+
+  const handleRejectRequest = async (requestId: string) => {
+    if (!confirm("هل أنت متأكد من رفض طلب مراجعة هذا المشروع؟")) return
+    setLoadingId(`req-reject-${requestId}`)
+    try {
+      const res = await rejectProjectReviewRequest(requestId)
+      if (res.success) {
+        router.refresh()
+      } else {
+        alert(res.error || "Failed to reject request")
+      }
+    } catch (e: any) {
+      alert(e?.message || "Error rejecting request")
+    } finally {
+      setLoadingId(null)
+    }
+  }
+
   return (
-    <div className="glass p-6 rounded-2xl border border-border h-full max-h-[500px] overflow-y-auto">
+    <div className="glass p-6 rounded-2xl border border-border h-full max-h-[600px] overflow-y-auto">
+      {/* Pending Review Requests */}
+      {pendingRequests.length > 0 && (
+        <div className="mb-6 p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Clock className="w-5 h-5 text-amber-500 animate-pulse" />
+              <h3 className="text-sm font-bold text-amber-800 dark:text-amber-300">
+                طلبات مراجعة المشاريع المعلقة ({pendingRequests.length})
+              </h3>
+            </div>
+            <span className="text-[10px] font-bold px-2 py-0.5 bg-amber-500/20 text-amber-700 dark:text-amber-300 rounded-full">
+              تتطلب اعتمادك
+            </span>
+          </div>
+
+          <div className="space-y-2">
+            {pendingRequests.map((req) => (
+              <div
+                key={req.id}
+                className="p-3 bg-background border border-border rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm"
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-xs text-foreground">
+                      {req.user.firstName} {req.user.lastName}
+                    </span>
+                    <span className="text-[11px] text-foreground/60 font-mono">
+                      ({req.user.email})
+                    </span>
+                  </div>
+                  <div className="text-xs text-primary font-semibold mt-0.5">
+                    المشروع: {req.project.title}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    onClick={() => handleApproveRequest(req.id)}
+                    disabled={loadingId === `req-approve-${req.id}`}
+                    className="inline-flex items-center gap-1 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all disabled:opacity-50"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    <span>موافقة واعتماد</span>
+                  </button>
+                  <button
+                    onClick={() => handleRejectRequest(req.id)}
+                    disabled={loadingId === `req-reject-${req.id}`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-lg text-xs font-bold transition-all disabled:opacity-50"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>رفض</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-lg font-bold">Current Supervisors</h2>
         <Link href="/admin/users" className="text-sm font-semibold text-primary hover:underline">Manage All</Link>
@@ -179,7 +292,32 @@ export function AdminSupervisorsClient({
                 </div>
 
                 <div className="mt-2 pt-2 border-t border-border/50 flex flex-col gap-1.5">
-                  <span className="text-xs font-semibold text-foreground/50">Assigned Projects:</span>
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-semibold text-foreground/50">Assigned Projects:</span>
+                    <select
+                      className="text-[10px] bg-background border border-border rounded px-1.5 py-0.5 text-foreground/80 outline-none hover:border-primary cursor-pointer"
+                      defaultValue=""
+                      disabled={loadingId?.startsWith(`add-proj-${mod.id}`)}
+                      onChange={async (e) => {
+                        const projId = e.target.value;
+                        if (!projId) return;
+                        setLoadingId(`add-proj-${mod.id}-${projId}`);
+                        const res = await assignModeratorProject(mod.id, projId);
+                        if (res.success) router.refresh();
+                        else alert(res.error);
+                        setLoadingId(null);
+                        e.target.value = "";
+                      }}
+                    >
+                      <option value="" disabled>+ إضافة مشروع للمراجع</option>
+                      {projects
+                        .filter(p => !mod.assignedProjects.some(ap => ap.id === p.id))
+                        .map(p => (
+                          <option key={p.id} value={p.id}>+ {p.title}</option>
+                        ))
+                      }
+                    </select>
+                  </div>
                   <div className="flex flex-wrap gap-1">
                     {mod.assignedProjects.length === 0 ? (
                       <span className="text-xs font-bold text-foreground/50">None</span>

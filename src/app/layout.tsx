@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Tajawal } from "next/font/google";
+import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { cookies } from "next/headers";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -15,15 +15,15 @@ import { Locale } from "@/lib/i18n/types";
 import { getCurrentUser } from "@/lib/auth";
 
 export const viewport: Viewport = {
-  themeColor: "#4f46e5",
+  themeColor: "#1e293b",
   width: "device-width",
   initialScale: 1,
 };
 
-const tajawal = Tajawal({
-  subsets: ["latin", "arabic"],
-  weight: ["400", "500", "700"],
-  variable: "--font-tajawal",
+const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-sans",
   display: "swap",
 });
 
@@ -76,17 +76,18 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>
-      <body className={`${tajawal.variable} font-sans min-h-screen flex flex-col antialiased bg-background text-foreground transition-colors duration-200`}>
+      <body className={`${ibmPlexSansArabic.variable} font-sans min-h-screen flex flex-col antialiased bg-background text-foreground`}>
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="light"
+          forcedTheme="light"
+          enableSystem={false}
           disableTransitionOnChange
         >
           <LanguageProvider initialLocale={locale}>
             <Suspense fallback={null}>
               <NextTopLoader
-                color="#4f46e5"
+                color="#0B6B63"
                 initialPosition={0.08}
                 crawlSpeed={200}
                 height={3}

@@ -3,256 +3,186 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: var(--font-tajawal), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Surfaces & Canvas */
+  --color-background: var(--surface-base);
+  --color-foreground: var(--text-primary);
+  --color-surface-base: var(--surface-base);
+  --color-surface-subtle: var(--surface-subtle);
   
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  /* Typography */
+  --color-text-primary: var(--text-primary);
+  --color-text-muted: var(--text-muted);
   
+  /* Primary Action (Solid Slate-800) */
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
-  --color-primary-text: var(--primary-text);
-  
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  
-  --color-border: var(--border);
-  
+
+  /* Single Accent: Deep Teal (Links, Focus, Active tabs) */
+  --color-accent: var(--accent);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-foreground: #ffffff;
+
+  /* Card & Muted */
+  --color-card: var(--surface-subtle);
+  --color-card-foreground: var(--text-primary);
+  --color-muted: var(--surface-subtle);
+  --color-muted-foreground: var(--text-muted);
+
+  /* Borders */
+  --color-border: var(--border-base);
+  --color-border-strong: var(--border-strong);
+
+  /* Status Colors */
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
-  --color-success-subtle: var(--success-subtle);
-  
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-warning-subtle: var(--warning-subtle);
-  
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-destructive-subtle: var(--destructive-subtle);
-  
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-
-  --animate-accordion-down: accordion-down 0.2s ease-out;
-  --animate-accordion-up: accordion-up 0.2s ease-out;
-  --animate-shimmer: shimmer 2s linear infinite;
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-destructive: var(--danger);
+  --color-destructive-foreground: var(--danger-foreground);
 }
 
 :root {
-  /* Surfaces & Backgrounds */
-  --background: #f8fafc;        /* Slate-50 */
-  --foreground: #0f172a;        /* Slate-900 (Contrast on #f8fafc: 15.6:1 - WCAG AAA) */
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --muted: #f1f5f9;             /* Slate-100 */
-  --muted-foreground: #475569;  /* Slate-600 (Contrast on #f8fafc: 5.52:1 - WCAG AA pass) */
-  --border: #e2e8f0;            /* Slate-200 */
+  /* ─── Light Mode Tokens (Primary Focus) ─── */
+  --surface-base: #ffffff;
+  --surface-subtle: #f8fafc;       /* Slate-50 */
+  --text-primary: #0f172a;        /* Slate-900 (16:1 contrast) */
+  --text-muted: #475569;          /* Slate-600 (5.5:1 contrast) */
+  --border-base: #e2e8f0;         /* Slate-200 */
+  --border-strong: #cbd5e1;       /* Slate-300 */
 
-  /* Brand Primary */
-  --primary: #4f46e5;           /* Indigo-600 (Contrast with #fff: 4.87:1 - WCAG AA pass) */
-  --primary-hover: #4338ca;     /* Indigo-700 */
+  /* Primary Button: Slate-800 - No generic blue */
+  --primary: #1e293b;
+  --primary-hover: #0f172a;
   --primary-foreground: #ffffff;
-  --primary-text: #4338ca;      /* Indigo-700 (Contrast on #f8fafc: 6.8:1) */
 
-  /* Secondary */
-  --secondary: #0f172a;         /* Slate-900 */
-  --secondary-foreground: #ffffff;
+  /* Distinct Accent: Deep Teal - For links, selection, focus */
+  --accent: #0B6B63;
+  --accent-subtle: #f0fdfa;
 
-  /* Status Tokens - Specifically tailored for > 4.5:1 text/bg contrast */
-  --success: #047857;           /* Emerald-700 (Contrast with #fff: 4.53:1 - WCAG AA pass) */
+  /* Status Colors (WCAG AA > 4.5:1) */
+  --success: #047857;             /* Emerald-700 */
   --success-foreground: #ffffff;
-  --success-subtle: #ecfdf5;    /* Emerald-50 */
+  --danger: #b91c1c;              /* Red-700 */
+  --danger-foreground: #ffffff;
 
-  --warning: #b45309;           /* Amber-700 (Contrast with #fff: 4.52:1 - WCAG AA pass) */
-  --warning-foreground: #ffffff;
-  --warning-subtle: #fffbeb;    /* Amber-50 */
-
-  --destructive: #dc2626;       /* Red-600 (Contrast with #fff: 4.57:1 - WCAG AA pass) */
-  --destructive-foreground: #ffffff;
-  --destructive-subtle: #fef2f2;/* Red-50 */
-
-  --accent: #4f46e5;
-  --accent-foreground: #ffffff;
+  /* Backward Compatibility Mappings */
+  --background: var(--surface-base);
+  --foreground: var(--text-primary);
+  --card: var(--surface-base);
+  --card-foreground: var(--text-primary);
+  --muted: var(--surface-subtle);
+  --muted-foreground: var(--text-muted);
+  --border: var(--border-base);
+  --secondary: var(--surface-subtle);
+  --secondary-foreground: var(--text-primary);
 }
 
+/* Fallback for dark mode (keeps UI legible if toggled, light mode remains primary) */
 .dark {
-  /* Dark Surfaces & Backgrounds */
-  --background: #09090b;        /* Zinc-950 */
-  --foreground: #f8fafc;        /* Slate-50 (Contrast on #09090b: 16.1:1 - WCAG AAA) */
-  --card: #121217;              /* Deep surface */
-  --card-foreground: #f8fafc;
-  --muted: #181822;             /* Surface-muted */
-  --muted-foreground: #94a3b8;  /* Slate-400 (Contrast on #09090b: 6.8:1 - WCAG AA pass) */
-  --border: #222230;
+  --surface-base: #0f172a;
+  --surface-subtle: #1e293b;
+  --text-primary: #f8fafc;
+  --text-muted: #94a3b8;
+  --border-base: #334155;
+  --border-strong: #475569;
 
-  /* Brand Primary - In dark mode, primary as text must use #818cf8 (Indigo-400) */
-  --primary: #4f46e5;           /* Solid primary button */
-  --primary-hover: #6366f1;
-  --primary-foreground: #ffffff;
-  --primary-text: #818cf8;      /* Indigo-400 (Contrast on #09090b: 7.32:1 - WCAG AAA pass!) */
+  --primary: #f8fafc;
+  --primary-hover: #ffffff;
+  --primary-foreground: #0f172a;
 
-  /* Secondary */
-  --secondary: #f8fafc;
-  --secondary-foreground: #09090b;
+  --accent: #2dd4bf;
+  --accent-subtle: rgba(45, 212, 191, 0.1);
 
-  /* Dark Status Tokens */
-  --success: #059669;           /* Emerald-600 (Contrast on #09090b: 4.8:1) */
+  --success: #10b981;
   --success-foreground: #ffffff;
-  --success-subtle: rgba(5, 150, 105, 0.15);
+  --danger: #ef4444;
+  --danger-foreground: #ffffff;
 
-  --warning: #d97706;           /* Amber-600 */
-  --warning-foreground: #ffffff;
-  --warning-subtle: rgba(217, 119, 6, 0.15);
-
-  --destructive: #dc2626;       /* Red-600 (Contrast on #09090b: 4.6:1) */
-  --destructive-foreground: #ffffff;
-  --destructive-subtle: rgba(220, 38, 38, 0.15);
-
-  --accent: #818cf8;
-  --accent-foreground: #09090b;
+  --background: var(--surface-base);
+  --foreground: var(--text-primary);
+  --card: var(--surface-subtle);
+  --card-foreground: var(--text-primary);
+  --muted: var(--surface-subtle);
+  --muted-foreground: var(--text-muted);
+  --border: var(--border-base);
 }
 
 html {
   scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  background-color: var(--surface-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.75;
 }
 
-/* ─── Standardized Button Styles (min 44px touch target) ─── */
-.btn-primary {
-  min-height: 44px;
-  background-color: var(--primary);
-  color: var(--primary-foreground);
-  font-weight: 700;
-  border-radius: 0.75rem;
-  padding: 0.625rem 1.25rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
-}
-.btn-primary:hover {
-  background-color: var(--primary-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.25);
-}
-.btn-primary:active {
-  transform: translateY(0);
+/* ─── Strict Arabic Typography Rules ─── */
+:lang(ar), [dir="rtl"], [dir="rtl"] * {
+  letter-spacing: normal !important;
+  text-transform: none !important;
 }
 
-.btn-secondary {
-  min-height: 44px;
-  background-color: var(--card);
-  color: var(--foreground);
-  border: 1px solid var(--border);
-  font-weight: 600;
-  border-radius: 0.75rem;
-  padding: 0.625rem 1.25rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  transition: all 0.15s ease;
-}
-.btn-secondary:hover {
-  background-color: var(--muted);
-  border-color: var(--border);
+/* Tabular Numbers for Data & Financials */
+.tabular-nums, table, [data-tabular] {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
 }
 
-/* ─── Standardized Input Field (min 44px touch target) ─── */
-.input-field {
-  width: 100%;
-  min-height: 44px;
-  padding: 0.625rem 1rem;
-  border-radius: 0.75rem;
-  background-color: var(--card);
-  border: 1px solid var(--border);
-  color: var(--foreground);
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-.input-field:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+/* Prose Line Length Cap (Under 75 characters per line) */
+.max-prose {
+  max-width: 65ch;
 }
 
-/* ─── Standardized Card Surfaces ─── */
-.glass {
-  background: var(--card);
-  border: 1px solid var(--border);
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+/* ─── Arabic Line-Heights (Comfortable reading with diacritics) ─── */
+.text-body-sm {
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.5rem; /* 24px */
 }
 
-.card-hover {
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-.card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
-  border-color: rgba(79, 70, 229, 0.3) !important;
-}
-.dark .card-hover:hover {
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+.text-body-base {
+  font-size: 1rem;     /* 16px */
+  line-height: 1.75rem;/* 28px */
 }
 
-/* ─── Section Background Pattern (Subtle & clean) ─── */
-.section-pattern {
-  background-image: radial-gradient(circle, rgba(79, 70, 229, 0.05) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-.dark .section-pattern {
-  background-image: radial-gradient(circle, rgba(129, 140, 248, 0.04) 1px, transparent 1px);
+.text-heading-sm {
+  font-size: 1.125rem; /* 18px */
+  line-height: 1.875rem; /* 30px */
 }
 
-/* ─── Skeletons ─── */
-.skeleton {
-  background-color: var(--muted);
-  overflow: hidden;
-  position: relative;
-  border-radius: 8px;
-}
-.skeleton::after {
-  animation: shimmer 2s linear infinite;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
-  content: "";
-  inset: 0;
-  position: absolute;
-  transform: translateX(-100%);
-}
-.dark .skeleton::after {
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+.text-heading-md {
+  font-size: 1.5rem;   /* 24px */
+  line-height: 2.125rem; /* 34px */
 }
 
-@keyframes shimmer {
-  100% { transform: translateX(100%); }
+.text-heading-lg {
+  font-size: 2rem;     /* 32px */
+  line-height: 2.625rem; /* 42px */
 }
 
-@keyframes fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+/* ─── Focus Visible (Single Deep Teal Ring) ─── */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
-.animate-fade-in { animation: fade-in 0.4s ease-out forwards; }
 
-@keyframes slide-up {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
+/* ─── Short, Purposeful Transitions (150ms-200ms) ─── */
+button, a, input, select, textarea {
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out;
 }
-.animate-slide-up { animation: slide-up 0.35s ease-out forwards; }
 
-/* ─── Scrollbar ─── */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+/* ─── Accessibility: Reduced Motion ─── */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

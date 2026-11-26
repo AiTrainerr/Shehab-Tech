@@ -2,6 +2,7 @@ import * as React from "react"
 import { prisma } from "@/lib/prisma"
 import { notFound } from "next/navigation"
 import { getCurrentUser } from "@/lib/auth"
+import { getSignedDocumentUrl } from "@/lib/storage"
 import { Star, CheckCircle, MapPin, Briefcase, Award, Shield, XCircle, FileImage, BadgeCheck, Calendar } from "lucide-react"
 import { approveVerification, rejectVerification } from "@/app/actions/verification"
 import { revalidatePath } from "next/cache"
@@ -24,6 +25,9 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   })
 
   if (!user) notFound()
+
+  const signedIdCardUrl = (canViewAdminDetails || currentUser?.id === user.id) ? await getSignedDocumentUrl(user.idCardUrl) : null
+  const signedSelfieUrl = (canViewAdminDetails || currentUser?.id === user.id) ? await getSignedDocumentUrl(user.selfieUrl) : null
 
   return (
     <div className="min-h-screen bg-background pt-24 pb-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
@@ -192,13 +196,13 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                 <h4 className="font-semibold text-foreground/80">Submitted Documents</h4>
                 {user.idCardUrl || user.selfieUrl ? (
                   <div className="flex gap-4">
-                    {user.idCardUrl && (
-                      <a href={user.idCardUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-4 py-2 bg-background border border-border rounded-xl text-sm font-bold hover:border-primary transition-colors">
+                    {signedIdCardUrl && (
+                      <a href={signedIdCardUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-4 py-2 bg-background border border-border rounded-xl text-sm font-bold hover:border-primary transition-colors">
                         <FileImage className="w-4 h-4" /> View ID Card
                       </a>
                     )}
-                    {user.selfieUrl && (
-                      <a href={user.selfieUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-4 py-2 bg-background border border-border rounded-xl text-sm font-bold hover:border-primary transition-colors">
+                    {signedSelfieUrl && (
+                      <a href={signedSelfieUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-4 py-2 bg-background border border-border rounded-xl text-sm font-bold hover:border-primary transition-colors">
                         <FileImage className="w-4 h-4" /> View Selfie
                       </a>
                     )}

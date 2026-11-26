@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma"
 import { approveVerification, rejectVerification } from "@/app/actions/verification"
 import { revalidatePath } from "next/cache"
 import { getCurrentUser } from "@/lib/auth"
+import { getSignedDocumentUrl } from "@/lib/storage"
 import { redirect } from "next/navigation"
 
 export const dynamic = 'force-dynamic'
@@ -25,11 +26,20 @@ export default async function VerificationPage() {
     }
   }
 
-  const pendingUsers = await prisma.user.findMany({
+  const rawPendingUsers = await prisma.user.findMany({
     where: whereClause,
     select: { id: true, firstName: true, lastName: true, email: true, idCardUrl: true, selfieUrl: true, verificationStatus: true },
     orderBy: { createdAt: "desc" }
   })
+
+  // Resolve secure, time-limited signed URLs for ID documents
+  const pendingUsers = await Promise.all(
+    rawPendingUsers.map(async (u) => ({
+      ...u,
+      idCardUrl: await getSignedDocumentUrl(u.idCardUrl, 900),
+      selfieUrl: await getSignedDocumentUrl(u.selfieUrl, 900),
+    }))
+  )
 
   async function handleApprove(formData: FormData) {
     "use server"

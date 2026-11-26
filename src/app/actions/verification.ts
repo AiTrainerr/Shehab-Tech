@@ -1,11 +1,14 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
-import { uploadToSupabase } from "@/lib/storage"
+import { uploadPrivateDocument } from "@/lib/storage"
 import { revalidatePath } from "next/cache"
 import { createNotification } from "@/app/actions/notifications"
 import { requireUser, requireRole } from "@/lib/auth"
 import { createAuditLog } from "@/app/actions/audit"
+
+const MAX_DOC_SIZE = 10 * 1024 * 1024 // 10MB
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/jpg"]
 
 export async function submitVerification(formData: FormData) {
   try {
@@ -18,9 +21,17 @@ export async function submitVerification(formData: FormData) {
       return { success: false, error: "ID Card and Selfie are required" }
     }
 
-    // Save files to Supabase Storage
-    const idCardUrl = await uploadToSupabase(idCard, 'verification')
-    const selfieUrl = await uploadToSupabase(selfie, 'verification')
+    if (idCard.size > MAX_DOC_SIZE || selfie.size > MAX_DOC_SIZE) {
+      return { success: false, error: "File size exceeds the 10MB limit per document" }
+    }
+
+    if (!ALLOWED_IMAGE_TYPES.includes(idCard.type) || !ALLOWED_IMAGE_TYPES.includes(selfie.type)) {
+      return { success: false, error: "Only valid images (JPEG, PNG, WebP) are allowed" }
+    }
+
+    // Save files to private Supabase Storage bucket with restricted signed access
+    const idCardUrl = await uploadPrivateDocument(idCard, 'verification')
+    const selfieUrl = await uploadPrivateDocument(selfie, 'verification')
 
     // Update user in database
     await prisma.user.update({

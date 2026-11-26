@@ -3,11 +3,22 @@
 import { prisma } from "@/lib/prisma"
 import { createClientServer } from "@/lib/supabase"
 import { revalidatePath } from "next/cache"
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { createNotification } from "@/app/actions/notifications"
+import { checkRateLimit } from "@/lib/rate-limit"
 
 export async function registerUser(formData: FormData) {
   try {
+    const headerList = await headers()
+    const ip = headerList.get("x-forwarded-for")?.split(",")[0]?.trim() || "local"
+    const rateCheck = checkRateLimit(`register:${ip}`, { maxAttempts: 5, intervalMs: 60 * 60 * 1000 })
+    if (!rateCheck.success) {
+      return {
+        success: false,
+        error: `تم تجاوز الحد المسموح لإنشاء الحسابات من هذا الاتصال. يرجى الانتظار ${Math.ceil(rateCheck.retryAfterSeconds / 60)} دقيقة.`
+      }
+    }
+
     const email = (formData.get("email") as string).toLowerCase().trim()
     const password = formData.get("password") as string
     const firstName = formData.get("firstName") as string
@@ -118,6 +129,16 @@ export async function loginUser(formData: FormData) {
       return { success: false, error: "Email and password are required" }
     }
 
+    const headerList = await headers()
+    const ip = headerList.get("x-forwarded-for")?.split(",")[0]?.trim() || "local"
+    const rateCheck = checkRateLimit(`login:${ip}:${email}`, { maxAttempts: 5, intervalMs: 15 * 60 * 1000 })
+    if (!rateCheck.success) {
+      return {
+        success: false,
+        error: `تم تجاوز الحد المسموح لمحاولات تسجيل الدخول. يرجى الانتظار ${Math.ceil(rateCheck.retryAfterSeconds / 60)} دقيقة قبل المحاولة مرة أخرى.`
+      }
+    }
+
     const supabase = await createClientServer()
 
     // 1. Sign in with Supabase Auth
@@ -166,6 +187,17 @@ export async function loginUser(formData: FormData) {
 export async function resetPasswordAction(formData: FormData) {
   try {
     const email = (formData.get("email") as string).toLowerCase().trim()
+
+    const headerList = await headers()
+    const ip = headerList.get("x-forwarded-for")?.split(",")[0]?.trim() || "local"
+    const rateCheck = checkRateLimit(`reset:${ip}:${email}`, { maxAttempts: 3, intervalMs: 30 * 60 * 1000 })
+    if (!rateCheck.success) {
+      return {
+        success: false,
+        error: `تم إرسال عدة طلبات مؤخراً. يرجى الانتظار ${Math.ceil(rateCheck.retryAfterSeconds / 60)} دقيقة قبل طلب استعادة كلمة المرور مرة أخرى.`
+      }
+    }
+
     const supabase = await createClientServer()
     
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
