@@ -1,4 +1,5 @@
 "use client"
+import { AssignCodesPanel } from "@/components/assign-codes-panel"
 
 import { NamingPresetBuilder } from "@/components/naming-preset-builder"
 import * as React from "react"
@@ -570,6 +571,7 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
                     </button>
                   </div>
 
+                  <AssignCodesPanel projectId={id} />
                   <NamingPresetBuilder onApply={(f, z) => { setCustomNaming(f); setZipNamingRule(z) }} />
 
                   <div className="flex flex-col sm:flex-row gap-2 pt-3 border-t border-border/60">
