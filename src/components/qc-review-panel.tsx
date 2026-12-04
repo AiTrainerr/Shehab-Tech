@@ -128,6 +128,7 @@ export function QcReviewPanel({ initialRecordings }: { initialRecordings: Record
                   <audio
                     src={rec.fileUrl}
                     controls
+                    preload="none"
                     className="h-10 w-[200px] outline-none"
                     onPlay={() => {
                       if (audioRef.current && audioRef.current !== document.querySelector(`audio[src="${rec.fileUrl}"]`)) {

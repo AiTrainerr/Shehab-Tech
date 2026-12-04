@@ -24,12 +24,19 @@ export function AdminUsersClient({ initialUsers, statusConfig, projects }: { ini
   const router = useRouter()
   const [search, setSearch] = React.useState("")
   const [statusFilter, setStatusFilter] = React.useState("")
+  const [page, setPage] = React.useState(1)
+  const PAGE_SIZE = 25
+  React.useEffect(() => { setPage(1) }, [search, statusFilter])
 
   const filteredUsers = initialUsers.filter((u) => {
     const matchesSearch = `${u.firstName} ${u.lastName} ${u.email} ${u.phone || ""}`.toLowerCase().includes(search.toLowerCase())
     const matchesStatus = statusFilter ? u.verificationStatus === statusFilter : true
     return matchesSearch && matchesStatus
   })
+
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE))
+  const currentPage = Math.min(page, totalPages)
+  const pageUsers = filteredUsers.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
   return (
     <div className="space-y-6">
@@ -70,7 +77,7 @@ export function AdminUsersClient({ initialUsers, statusConfig, projects }: { ini
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredUsers.map((user) => {
+          {pageUsers.map((user) => {
             const status = statusConfig[user.verificationStatus] || statusConfig.PENDING
             return (
               <div key={user.id} className="glass p-6 rounded-2xl border border-border hover:border-primary/20 transition-all">
@@ -144,7 +151,7 @@ export function AdminUsersClient({ initialUsers, statusConfig, projects }: { ini
                           <span className="flex items-center gap-1.5 bg-yellow-500/5 border border-yellow-500/10 px-2 py-1 rounded-lg">
                             <Phone className="w-3.5 h-3.5 text-yellow-500" />
                             <a href={`tel:${user.country && countryDialCodes[user.country] ? countryDialCodes[user.country] : ""}${user.phone}`} className="hover:text-primary transition-colors">
-                              {user.country && countryDialCodes[user.country] ? countryDialCodes[user.country] : ""}{user.phone}
+                              <bdi dir="ltr">{user.country && countryDialCodes[user.country] ? countryDialCodes[user.country] : ""}{user.phone}</bdi>
                             </a>
                           </span>
                         )}
@@ -153,7 +160,7 @@ export function AdminUsersClient({ initialUsers, statusConfig, projects }: { ini
                             <MapPin className="w-3.5 h-3.5" /> {user.country}
                           </span>
                         )}
-                        {user.age && <span>{user.age} yrs</span>}
+                        {user.age && <span><bdi dir="ltr">{user.age} yrs</bdi></span>}
                         {user.gender && <span className="capitalize">{user.gender}</span>}
                       </div>
                     </div>
@@ -302,6 +309,27 @@ export function AdminUsersClient({ initialUsers, statusConfig, projects }: { ini
               </div>
             )
           })}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between gap-3 pt-2 text-sm font-semibold">
+              <button
+                onClick={() => setPage(Math.max(1, currentPage - 1))}
+                disabled={currentPage === 1}
+                className="px-4 py-2 rounded-lg border border-border bg-card disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <span dir="ltr" className="text-foreground/70">
+                Page {currentPage} of {totalPages} ({filteredUsers.length} members)
+              </span>
+              <button
+                onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
+                disabled={currentPage === totalPages}
+                className="px-4 py-2 rounded-lg border border-border bg-card disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

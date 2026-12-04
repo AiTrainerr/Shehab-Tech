@@ -125,11 +125,11 @@ export function MemberProjectsClient({ initialProjects, isPast }: { initialProje
                       })()}
                       {project.price && (
                         <span className="text-xs font-bold px-2.5 py-1 bg-yellow-500/10 text-yellow-500 rounded-full flex items-center gap-1">
-                          <DollarSign className="w-3 h-3" /> ${Number(project.price).toFixed(2)} / {
+                          <DollarSign className="w-3 h-3" /> <bdi dir="ltr">${Number(project.price).toFixed(2)} / {
                             project.pricingModel === "PER_HOUR" ? "Hour" :
                             project.pricingModel === "PER_SENTENCE" ? "Sentence" :
                             "Task"
-                          }
+                          }</bdi>
                         </span>
                       )}
                       {project.recordingDuration && (

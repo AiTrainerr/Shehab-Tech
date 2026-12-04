@@ -49,12 +49,12 @@ export function LevelCard({
         <div className="flex items-center gap-3 mb-3">
           <span className="text-3xl">{level.emoji}</span>
           <div>
-            <p className="text-xs font-bold opacity-80 uppercase tracking-wider">Current Level</p>
+            <p className="text-xs font-bold opacity-95 uppercase tracking-wider">Current Level</p>
             <h3 className="text-xl font-black">{level.labelEn}</h3>
           </div>
         </div>
 
-        <p className="text-sm opacity-80 mb-3">
+        <p className="text-sm opacity-95 mb-3">
           {completedCount} tasks completed
           {nextLevel && ` · ${nextLevel.minCompleted - completedCount} more for next level`}
         </p>
@@ -62,7 +62,7 @@ export function LevelCard({
         {/* Progress to next level */}
         {nextLevel && (
           <div className="space-y-1">
-            <div className="flex justify-between text-[11px] opacity-70 font-semibold">
+            <div className="flex justify-between text-[11px] opacity-90 font-semibold">
               <span>{level.labelEn}</span>
               <span>{nextLevel.emoji} {nextLevel.labelEn}</span>
             </div>

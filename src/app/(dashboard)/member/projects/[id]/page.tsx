@@ -118,11 +118,11 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             </span>
             {project.price && (
               <span className="flex items-center gap-2 px-3 py-1.5 bg-yellow-500/10 text-yellow-500 rounded-lg border border-yellow-500/20 font-bold">
-                <DollarSign className="w-4 h-4" /> ${Number(project.price).toFixed(2)} / {
+                <DollarSign className="w-4 h-4" /> <bdi dir="ltr">${Number(project.price).toFixed(2)} / {
                   project.pricingModel === "PER_HOUR" ? "Hour" :
                   project.pricingModel === "PER_SENTENCE" ? "Sentence" :
                   "Task"
-                }
+                }</bdi>
               </span>
             )}
             {project.recordingDuration && (

@@ -132,8 +132,8 @@ export default async function ProfilePage() {
               {user.verificationStatus === "VERIFIED" ? (
                 <div className="text-center py-4">
                   <BadgeCheck className="w-12 h-12 text-white fill-green-500 mx-auto mb-3" />
-                  <p className="font-bold text-green-500">Account Verified!</p>
-                  <p className="text-sm text-foreground/60 mt-1">You can now withdraw your earnings.</p>
+                  <p dir="auto" className="font-bold text-green-500">Account Verified!</p>
+                  <p dir="auto" className="text-sm text-foreground/60 mt-1">You can now withdraw your earnings.</p>
                 </div>
               ) : user.verificationStatus === "PENDING" ? (
                 <div className="text-center py-4">

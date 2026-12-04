@@ -49,7 +49,7 @@ export function Navbar({ user }: { user?: any }) {
             <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-primary text-primary-foreground shadow-sm transition-transform group-hover:scale-105">
               <Zap className="w-4 h-4 fill-current" />
             </div>
-            <span className="text-base font-black tracking-tight">
+            <span dir="ltr" className="text-base font-black tracking-tight">
               <span className="text-foreground">SHEHAB</span>
               <span className="text-primary font-bold ms-1">TECH</span>
             </span>

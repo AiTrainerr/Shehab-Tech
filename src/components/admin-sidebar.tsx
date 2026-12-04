@@ -59,7 +59,7 @@ export function AdminSidebar({
   return (
     <>
       {/* Desktop Sidebar — visible lg+ */}
-      <aside className="w-64 border-r border-border bg-card hidden lg:flex flex-col fixed left-0 top-[64px] h-[calc(100vh-64px)] z-40">
+      <aside className="w-64 border-r border-border bg-card hidden lg:flex flex-col fixed left-0 top-[80px] h-[calc(100vh-80px)] z-40">
         <div className="p-6 flex-1 overflow-y-auto pb-6">
           <div className="text-xs font-bold text-foreground/50 uppercase tracking-wider mb-4">Overview</div>
           <nav className="space-y-1">

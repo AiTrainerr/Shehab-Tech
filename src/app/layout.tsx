@@ -29,6 +29,7 @@ const tajawal = Tajawal({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://shehab-tech.com"),
   title: {
     default: "SHEHAB TECH | AI Data Collection & Freelance Platform",
     template: "%s | SHEHAB TECH"

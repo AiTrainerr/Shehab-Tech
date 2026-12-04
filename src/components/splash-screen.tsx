@@ -77,8 +77,8 @@ export function SplashScreen() {
               transition={{ duration: 0.8, delay: 0.4 }}
               className="mt-6 flex flex-col items-center"
             >
-              <h1 className="text-3xl md:text-4xl font-black tracking-[0.2em] text-white">
-                SHEHAB<span className="text-primary ml-2">TECH</span>
+              <h1 dir="ltr" className="text-3xl md:text-4xl font-black tracking-[0.2em] text-white">
+                SHEHAB<span className="text-primary ms-2">TECH</span>
               </h1>
               <motion.div 
                 initial={{ scaleX: 0, opacity: 0 }}

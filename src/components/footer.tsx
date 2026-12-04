@@ -21,7 +21,7 @@ export function Footer() {
               <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-primary text-primary-foreground shadow-sm">
                 <Zap className="w-4 h-4 fill-current" />
               </div>
-              <span className="text-xl font-black tracking-tight">
+              <span dir="ltr" className="text-xl font-black tracking-tight">
                 <span className="text-foreground">SHEHAB</span>
                 <span className="text-primary font-bold ms-1">TECH</span>
               </span>

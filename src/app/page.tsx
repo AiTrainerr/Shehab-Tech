@@ -13,6 +13,7 @@ import { useLanguage } from "@/lib/i18n/context"
 export default function Home() {
   const { locale } = useLanguage()
   const L = (en: string, ar: string) => (locale === "ar" ? ar : en)
+  const quoteHref = `mailto:info@shehab-tech.com?subject=${encodeURIComponent(L("Quote request: AI data project", "طلب عرض سعر: مشروع بيانات"))}&body=${encodeURIComponent(L("Company:\nLanguages needed:\nData type (audio, transcription, annotation):\nApproximate volume:\nDeadline:\n", "الشركة:\nاللغات المطلوبة:\nنوع البيانات (صوت، تفريغ، توسيم):\nالحجم التقريبي:\nالموعد النهائي:\n"))}`
   return (
     <div className="flex flex-col">
       {/* ─── HERO SECTION ─── */}
@@ -60,6 +61,9 @@ export default function Home() {
                 <Link href="/projects" className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base sm:text-lg font-bold border border-border bg-card/60 hover:bg-card hover:border-primary/40 transition-all text-foreground">
                   {L("Browse Active Tasks","تصفح المهام الحالية")}
                 </Link>
+                <a href={quoteHref} className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base sm:text-lg font-bold border border-primary/40 bg-primary/10 hover:bg-primary/20 transition-all text-foreground">
+                  {L("For Companies: Request a Quote","للشركات: اطلب عرض سعر")}
+                </a>
               </div>
 
               {/* Pillars */}
@@ -496,7 +500,7 @@ export default function Home() {
                 <Phone className="w-4 h-4 text-emerald-500 shrink-0" />
                 <div className="min-w-0">
                   <p className="text-[11px] text-foreground/50">{L("WhatsApp / Call","واتساب / اتصال")}</p>
-                  <p className="font-semibold text-foreground text-xs">+20 1026 744 042</p>
+                  <p dir="ltr" className="font-semibold text-foreground text-xs text-start">+20 1026 744 042</p>
                 </div>
               </a>
 
@@ -546,6 +550,9 @@ export default function Home() {
             </div>
 
             <div className="pt-2 flex flex-col sm:flex-row gap-3">
+              <a href={quoteHref} className="btn-primary flex-1 text-center py-3.5 rounded-xl font-bold text-sm">
+                {L("Request a Quote (Companies)","اطلب عرض سعر (للشركات)")}
+              </a>
               <Link href="/register" className="btn-primary flex-1 text-center py-3.5 rounded-xl font-bold text-sm">
                 {L("Register as Language Expert","سجل كخبير لغة")}
               </Link>

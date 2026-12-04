@@ -50,8 +50,10 @@ export default async function AdminQcPage() {
         }
       }
     },
-    orderBy: { createdAt: "asc" }
+    orderBy: { createdAt: "asc" },
+    take: 50
   })
+  const totalPending = await prisma.voiceRecording.count({ where: whereClause })
 
   return (
     <div className="flex min-h-screen bg-background p-4 sm:p-6 lg:p-8">
@@ -64,6 +66,9 @@ export default async function AdminQcPage() {
           <p className="text-foreground/70">Verify recorded sentence audio criteria, review constraints, and manage freelancer submissions.</p>
         </div>
 
+        {totalPending > pendingRecordings.length && (
+          <p className="mb-4 text-sm font-semibold text-foreground/60">Showing the oldest {pendingRecordings.length} of {totalPending} pending recordings. Review them and reload to load the next batch.</p>
+        )}
         <QcReviewPanel initialRecordings={pendingRecordings} />
       </div>
     </div>
