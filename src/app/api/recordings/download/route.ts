@@ -1,4 +1,4 @@
-import { fillTemplate, finalizeName } from "@/lib/naming"
+import { buildPersonNames } from "@/lib/naming"
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { cookies } from "next/headers"
@@ -92,90 +92,25 @@ export async function GET(request: NextRequest) {
     }
 
     const zip = new JSZip()
-    const usedNames = new Set<string>()
-
-    const cleanFilename = (text: string) => {
-      return text.trim().replace(/[\/\\:\*\?"<>\|]/g, "_").replace(/\s+/g, "_")
-    }
-
-    const getUniqueFilename = (baseName: string, ext: string) => {
-      let candidateName = `${baseName}.${ext}`
-      let counter = 1
-      while (usedNames.has(candidateName.toLowerCase())) {
-        candidateName = `${baseName}_${counter}.${ext}`
-        counter++
-      }
-      usedNames.add(candidateName.toLowerCase())
-      return candidateName
-    }
-
-    // Build the outer folder name based on zipNamingRule
-    let genderForFolder = "N-A"
-    if (candidate.gender) {
-      const g = candidate.gender.toLowerCase()
-      if (g === "male" || g === "ذكر") {
-        genderForFolder = "male"
-      } else if (g === "female" || g === "أنثى" || g === "انثى") {
-        genderForFolder = "female"
-      } else {
-        genderForFolder = candidate.gender
-      }
-    }
-    const ageFolderStr = candidate.age ? String(candidate.age) : "N-A"
 
     // Fetch the application's assigned speakerCode
     const appRecord = await prisma.application.findUnique({
-      where: {
-        projectId_userId: {
-          projectId,
-          userId: targetUserId
-        }
-      },
+      where: { projectId_userId: { projectId, userId: targetUserId } },
       select: { speakerCode: true }
     })
 
-    const effectiveSpeakerCode = (appRecord?.speakerCode && appRecord.speakerCode !== "G_PENDING") 
-      ? appRecord.speakerCode 
-      : (recorded[0]?.speakerCode && recorded[0].speakerCode !== "G_PENDING") 
-        ? recorded[0].speakerCode 
+    const effectiveSpeakerCode = (appRecord?.speakerCode && appRecord.speakerCode !== "G_PENDING")
+      ? appRecord.speakerCode
+      : (recorded[0]?.speakerCode && recorded[0].speakerCode !== "G_PENDING")
+        ? recorded[0].speakerCode
         : ""
-
-    // zipNamingRule controls the folder naming. 
-    // Legacy mapping:
-    // FULL         => [speakerCode]_[firstName]_[lastName]_[gender]_[age]
-    // ANONYMOUS    => [speakerCode]_[gender]_[age]
-    // SPEAKER_ONLY => [speakerCode]
-    let outerFolderName: string
-    let zipNamingRule = (project as any).zipNamingRule || "FULL"
-
-    if (zipNamingRule === "FULL") {
-      zipNamingRule = "[speakerCode]_[firstName]_[lastName]_[gender]_[age]"
-    } else if (zipNamingRule === "ANONYMOUS") {
-      zipNamingRule = "[speakerCode]_[gender]_[age]"
-    } else if (zipNamingRule === "SPEAKER_ONLY") {
-      zipNamingRule = effectiveSpeakerCode ? "[speakerCode]" : "[firstName]_[lastName]"
-    }
-
-    outerFolderName = fillTemplate(zipNamingRule, {
-      speakerCode: effectiveSpeakerCode,
-      firstName: candidate.firstName,
-      lastName: candidate.lastName,
-      gender: genderForFolder !== "N-A" ? genderForFolder : "",
-      rawGender: candidate.gender,
-      age: ageFolderStr !== "N-A" ? ageFolderStr : "",
-    })
-    
-    // Clean up invalid characters, multiple underscores, or leading/trailing underscores
-    outerFolderName = outerFolderName
-      .replace(/[\/\\:\*\?"<>\|]/g, "_")
-      .replace(/_+/g, '_')
-      .replace(/^_|_$/g, '')
-      .trim()
-
-    // Fallback if the naming rule resulted in empty string (e.g. SPEAKER_ONLY without a speakerCode)
-    if (!outerFolderName) {
-      outerFolderName = `${candidate.firstName || 'User'}_${candidate.lastName || 'Member'}`.replace(/[\/\\:\*\?"<>\|]/g, "_").replace(/_+/g, '_')
-    }
+    const built = buildPersonNames(
+      project as any,
+      { speakerCode: effectiveSpeakerCode, firstName: candidate.firstName, lastName: candidate.lastName, gender: candidate.gender, age: candidate.age },
+      recorded.map(r => ({ order: r.order, audioId: r.audioId, text: r.text })),
+      (project.audioFormat || "WAV")
+    )
+    const outerFolderName = built.folder
 
     // Download each audio file and add to ZIP inside the outer folder
     await Promise.all(
@@ -190,36 +125,7 @@ export async function GET(request: NextRequest) {
           const res = await fetch(fetchUrl)
           const buffer = await res.arrayBuffer()
           
-          const ext = targetFormat.toLowerCase()
-          let innerFilename = ""
-          
-          const paddedOrder = String(sentence.order).padStart(3, '0')
-          // Priority: customFileNaming > audioId from batch scripts > TEXT naming > SEQUENCE
-          if (project.customFileNaming) {
-            let customName = fillTemplate(project.customFileNaming, {
-              speakerCode: effectiveSpeakerCode,
-              firstName: candidate.firstName,
-              lastName: candidate.lastName,
-              gender: genderForFolder !== "N-A" ? genderForFolder : "",
-              rawGender: candidate.gender,
-              age: ageFolderStr !== "N-A" ? ageFolderStr : "",
-              audioId: sentence.audioId,
-              order: sentence.order,
-              text: sentence.text,
-            })
-            customName = finalizeName(customName)
-            if (!customName) customName = sentence.audioId || paddedOrder
-            innerFilename = getUniqueFilename(customName, ext)
-          } else if (sentence.audioId) {
-            // Use the Audio ID from the batch script as the filename (e.g., N0001.wav)
-            innerFilename = getUniqueFilename(sentence.audioId, ext)
-          } else if (project.namingRule === "TEXT") {
-            const baseName = cleanFilename(sentence.text).slice(0, 80)
-            innerFilename = getUniqueFilename(baseName, ext)
-          } else {
-            // SEQUENCE fallback (001, 002, 003...)
-            innerFilename = `${paddedOrder}.${ext}`
-          }
+          const innerFilename = built.files[index]
 
           // Place file inside the outer folder: FolderName/filename
           zip.file(`${outerFolderName}/${innerFilename}`, buffer)
