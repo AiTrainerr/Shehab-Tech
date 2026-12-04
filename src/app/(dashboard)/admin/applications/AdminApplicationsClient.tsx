@@ -430,17 +430,28 @@ export function AdminApplicationsClient({ applications }: { applications: Applic
         }
         const ageFolderStr = app.user.age ? String(app.user.age) : "N-A";
         const sequentialId = (app.speakerCode && app.speakerCode !== "G_PENDING") ? app.speakerCode : "";
-        const zipNamingRule = app.project.zipNamingRule || "FULL";
-        
-        let computedFileName = "";
-        if (zipNamingRule === "SPEAKER_ONLY") {
-          computedFileName = sequentialId || `${app.user.firstName}_${app.user.lastName}`;
+        let zipNamingRule = app.project.zipNamingRule || "FULL";
+        if (zipNamingRule === "FULL") {
+          zipNamingRule = "[speakerCode]_[firstName]_[lastName]_[gender]_[age]";
         } else if (zipNamingRule === "ANONYMOUS") {
-          computedFileName = sequentialId ? `${sequentialId}_${genderForFolder}_${ageFolderStr}` : `${genderForFolder}_${ageFolderStr}`;
-        } else {
-          computedFileName = [sequentialId, app.user.firstName, app.user.lastName, genderForFolder !== "N-A" ? genderForFolder : "", ageFolderStr !== "N-A" ? ageFolderStr : ""].filter(Boolean).join("_");
+          zipNamingRule = "[speakerCode]_[gender]_[age]";
+        } else if (zipNamingRule === "SPEAKER_ONLY") {
+          zipNamingRule = sequentialId ? "[speakerCode]" : "[firstName]_[lastName]";
         }
-        computedFileName = computedFileName.replace(/[\/\\:\*\?"<>\|]/g, "_").replace(/_+/g, '_').replace(/^_|_$/g, '');
+
+        let computedFileName = zipNamingRule
+          .replace(/\[speakerCode\]/g, sequentialId)
+          .replace(/\[firstName\]/g, app.user.firstName || "")
+          .replace(/\[lastName\]/g, app.user.lastName || "")
+          .replace(/\[gender\]/g, genderForFolder !== "N-A" ? genderForFolder : "")
+          .replace(/\[age\]/g, ageFolderStr !== "N-A" ? ageFolderStr : "")
+          .replace(/[\/\\:\*\?"<>\|]/g, "_")
+          .replace(/_+/g, '_')
+          .replace(/^_|_$/g, '')
+          .trim();
+        if (!computedFileName) {
+          computedFileName = `${app.user.firstName || 'User'}_${app.user.lastName || 'Member'}`.replace(/[\/\\:\*\?"<>\|]/g, "_").replace(/_+/g, '_');
+        }
 
 
         worksheet.addRow({

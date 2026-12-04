@@ -190,6 +190,7 @@ export async function GET(request: NextRequest) {
           const ext = targetFormat.toLowerCase()
           let innerFilename = ""
           
+          const paddedOrder = String(sentence.order).padStart(3, '0')
           // Priority: customFileNaming > audioId from batch scripts > TEXT naming > SEQUENCE
           if (project.customFileNaming) {
             let customName = project.customFileNaming
@@ -199,11 +200,11 @@ export async function GET(request: NextRequest) {
             customName = customName.replace(/\[audioId\]/g, sentence.audioId || "NA")
             customName = customName.replace(/\[gender\]/g, genderForFolder !== "N-A" ? genderForFolder : "")
             customName = customName.replace(/\[age\]/g, ageFolderStr !== "N-A" ? ageFolderStr : "")
-            customName = customName.replace(/\[order\]/g, sentence.order.toString())
+            customName = customName.replace(/\[order\]/g, paddedOrder)
             customName = customName.replace(/\[text\]/g, cleanFilename(sentence.text).slice(0, 30))
             
             customName = cleanFilename(customName).replace(/_+/g, '_').replace(/^_|_$/g, '')
-            if (!customName) customName = sentence.audioId || `${sentence.order}`
+            if (!customName) customName = sentence.audioId || paddedOrder
             innerFilename = getUniqueFilename(customName, ext)
           } else if (sentence.audioId) {
             // Use the Audio ID from the batch script as the filename (e.g., N0001.wav)
@@ -212,8 +213,8 @@ export async function GET(request: NextRequest) {
             const baseName = cleanFilename(sentence.text).slice(0, 80)
             innerFilename = getUniqueFilename(baseName, ext)
           } else {
-            // SEQUENCE fallback
-            innerFilename = `${sentence.order}.${ext}`
+            // SEQUENCE fallback (001, 002, 003...)
+            innerFilename = `${paddedOrder}.${ext}`
           }
 
           // Place file inside the outer folder: FolderName/filename

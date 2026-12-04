@@ -62,6 +62,8 @@ export default function CreateRecordingProjectPage() {
   const [executionOption, setExecutionOption] = React.useState("INTERNAL")
   const [customNaming, setCustomNaming] = React.useState("")
   const [zipNamingRule, setZipNamingRule] = React.useState("FULL")
+  const [zipFixedWord, setZipFixedWord] = React.useState("")
+  const [fileFixedWord, setFileFixedWord] = React.useState("")
 
   // Step 4 States
   const [selectedCountries, setSelectedCountries] = React.useState<string[]>([])
@@ -77,12 +79,20 @@ export default function CreateRecordingProjectPage() {
   const namingVariables = [
     { label: "كود المستقل (Speaker Code)", value: "[speakerCode]" },
     { label: "رقم الجملة (ID) من الشيت", value: "[audioId]" },
-    { label: "الترتيب التلقائي (Order)", value: "[order]" },
+    { label: "ترقيم تسلسلي (001, 002, 003)", value: "[order]" },
     { label: "الجنس (Gender)", value: "[gender]" },
     { label: "العمر (Age)", value: "[age]" },
   ]
   const appendVariable = (val: string) => {
-    setCustomNaming(prev => prev + (prev && !prev.endsWith('_') && !prev.endsWith('-') ? '-' : '') + val)
+    setCustomNaming(prev => prev + (prev && !prev.endsWith('_') && !prev.endsWith('-') ? '_' : '') + val)
+  }
+  const appendZipToken = (val: string) => {
+    const cleanVal = val.trim()
+    if (!cleanVal) return
+    setZipNamingRule(prev => {
+      const current = prev === "FULL" ? "[speakerCode]_[firstName]_[lastName]_[gender]_[age]" : prev === "ANONYMOUS" ? "[speakerCode]_[gender]_[age]" : prev === "SPEAKER_ONLY" ? "[speakerCode]" : prev
+      return current + (current && !current.endsWith('_') && !current.endsWith('-') ? '_' : '') + cleanVal
+    })
   }
 
   const addCountry = (country: string) => {
@@ -101,7 +111,7 @@ export default function CreateRecordingProjectPage() {
     .replace(/\[audioId\]/g, previewAudioId)
     .replace(/\[gender\]/g, "Male")
     .replace(/\[age\]/g, "25")
-    .replace(/\[order\]/g, "1")
+    .replace(/\[order\]/g, "001")
 
   let formattedZipName = zipNamingRule || "FULL"
   if (formattedZipName === "FULL") formattedZipName = "[speakerCode]_[firstName]_[lastName]_[gender]_[age]"
@@ -577,15 +587,39 @@ export default function CreateRecordingProjectPage() {
                       { label: "الجنس", value: "[gender]" },
                       { label: "العمر", value: "[age]" },
                     ].map(v => (
-                      <button key={v.value} type="button" onClick={() => setZipNamingRule(prev => {
-                        const current = prev === "FULL" ? "[speakerCode]_[firstName]_[lastName]_[gender]_[age]" : prev === "ANONYMOUS" ? "[speakerCode]_[gender]_[age]" : prev === "SPEAKER_ONLY" ? "[speakerCode]" : prev;
-                        return current + (current && !current.endsWith('_') && !current.endsWith('-') ? '_' : '') + v.value;
-                      })} className="px-3 py-1.5 text-xs font-semibold bg-background border border-border rounded-lg hover:bg-primary/10 hover:border-primary/50 transition-colors">
+                      <button key={v.value} type="button" onClick={() => appendZipToken(v.value)} className="px-3 py-1.5 text-xs font-semibold bg-background border border-border rounded-lg hover:bg-primary/10 hover:border-primary/50 transition-colors">
                         {v.label}
                       </button>
                     ))}
                     <button type="button" onClick={() => setZipNamingRule("")} className="px-3 py-1.5 text-xs font-bold text-red-500 hover:bg-red-500/10 rounded-lg transition-colors ml-auto">
                       مسح
+                    </button>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-2 mt-3 pt-3 border-t border-border/60">
+                    <input
+                      type="text"
+                      value={zipFixedWord}
+                      onChange={(e) => setZipFixedWord(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault()
+                          appendZipToken(zipFixedWord)
+                          setZipFixedWord("")
+                        }
+                      }}
+                      placeholder="أضف كلمة ثابتة للملف الخارجي فقط (مثال: EGY)"
+                      className="flex-1 px-3 py-2 rounded-lg bg-background border border-border text-xs outline-none focus:border-primary"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        appendZipToken(zipFixedWord)
+                        setZipFixedWord("")
+                      }}
+                      className="px-4 py-2 text-xs font-bold bg-primary/10 text-primary border border-primary/20 rounded-lg hover:bg-primary/20 transition-colors whitespace-nowrap"
+                    >
+                      + إضافة للملف الخارجي فقط
                     </button>
                   </div>
                 </div>
@@ -594,8 +628,8 @@ export default function CreateRecordingProjectPage() {
               {/* Dynamic File Naming Builder & Live Preview */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
                 <div className="bg-card p-6 rounded-2xl border border-border space-y-4">
-                  <h4 className="font-bold text-lg">منشئ تسمية الملفات الصوتية</h4>
-                  <p className="text-xs text-foreground/70">اضغط على المتغيرات لإضافتها لنمط التسمية. سيتم تطبيق هذا النمط على كل ملف صوتي داخل الـ ZIP. يمكنك أيضاً كتابة نصوص ثابتة يدوياً.</p>
+                  <h4 className="font-bold text-lg">منشئ تسمية الملفات الصوتية (الداخلية)</h4>
+                  <p className="text-xs text-foreground/70">اضغط على المتغيرات لإضافتها لنمط التسمية. سيتم تطبيق هذا النمط على كل ملف صوتي داخل الـ ZIP فقط (يمكنك استخدام 001, 002, 003 عبر الترقيم التسلسلي أو إضافة كلمة ثابتة).</p>
                   
                   <input 
                     type="text" 
@@ -603,7 +637,7 @@ export default function CreateRecordingProjectPage() {
                     value={customNaming}
                     onChange={(e) => setCustomNaming(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl bg-background border border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary outline-none font-mono text-sm text-left" 
-                    placeholder="[audioId]-[speakerCode]" 
+                    placeholder="[order] أو [speakerCode]_[order]" 
                     dir="ltr"
                   />
                   
@@ -615,6 +649,37 @@ export default function CreateRecordingProjectPage() {
                     ))}
                     <button type="button" onClick={() => setCustomNaming("")} className="px-3 py-1.5 text-xs font-bold text-red-500 hover:bg-red-500/10 rounded-lg transition-colors ml-auto">
                       مسح
+                    </button>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-2 pt-3 border-t border-border/60">
+                    <input
+                      type="text"
+                      value={fileFixedWord}
+                      onChange={(e) => setFileFixedWord(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault()
+                          if (fileFixedWord.trim()) {
+                            appendVariable(fileFixedWord.trim())
+                            setFileFixedWord("")
+                          }
+                        }
+                      }}
+                      placeholder="أضف كلمة ثابتة لكل الملفات الداخلية فقط (مثال: REC)"
+                      className="flex-1 px-3 py-2 rounded-lg bg-background border border-border text-xs outline-none focus:border-primary"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (fileFixedWord.trim()) {
+                          appendVariable(fileFixedWord.trim())
+                          setFileFixedWord("")
+                        }
+                      }}
+                      className="px-4 py-2 text-xs font-bold bg-primary/10 text-primary border border-primary/20 rounded-lg hover:bg-primary/20 transition-colors whitespace-nowrap"
+                    >
+                      + إضافة للملفات الداخلية فقط
                     </button>
                   </div>
                 </div>
