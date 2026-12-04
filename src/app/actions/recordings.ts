@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma"
 import { getApiUser } from "@/lib/api-auth"
 import { createClientServer } from "@/lib/supabase"
-import { stripControlTokens, genderLetter, fillTemplate, finalizeName, genderForName } from "@/lib/naming"
+import { fillTemplate, finalizeName, genderForName } from "@/lib/naming"
 import { uploadAudioToCloudinary, deleteFromCloudinary } from "@/lib/cloudinary"
 import { createAuditLog } from "@/app/actions/audit"
 import { revalidatePath } from "next/cache"
@@ -209,10 +209,11 @@ export async function uploadVoiceRecording(
     const paddedOrder = String(sentence.order).padStart(3, '0');
     const sentenceIdString = sentence.audioId ? sentence.audioId : `Sentence_${sentence.order}`;
     
-    if (sentence.project.customFileNaming) {
-      let customName = stripControlTokens(sentence.project.customFileNaming)
-        .replace(/\[genderLetter\]/g, genderLetter(dbUser.gender))
-        .replace(/\[wakeWord\]/g, "")
+    // Templates that use the download-only tokens ([genderLetter], [wakeWord], [start:N]) are for
+    // ZIP/export names only. For those, upload keeps the default storage name as before.
+    const downloadOnlyNaming = /\[(genderLetter|wakeWord|start:)/i.test(sentence.project.customFileNaming || "")
+    if (sentence.project.customFileNaming && !downloadOnlyNaming) {
+      let customName = sentence.project.customFileNaming
         .replace(/\[speakerCode\]/g, application?.speakerCode || "UNKNOWN")
         .replace(/\[audioId\]/g, sentence.audioId || paddedOrder)
         .replace(/\[gender\]/g, dbUser.gender === "MALE" ? "Male" : dbUser.gender === "FEMALE" ? "Female" : "Unknown")
