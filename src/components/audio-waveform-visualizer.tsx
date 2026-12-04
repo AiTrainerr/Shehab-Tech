@@ -312,7 +312,7 @@ export function AudioWaveformVisualizer({
           <div className="flex items-center justify-between text-[10px] font-bold text-foreground/60 mb-1">
             <span className="flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-              مستوى الصوت (Voice Level):
+              مستوى الصوت <bdi dir="ltr">(Voice Level)</bdi>:
             </span>
             <span ref={volumeLevelNumRef} className="font-mono text-primary font-bold">
               0%

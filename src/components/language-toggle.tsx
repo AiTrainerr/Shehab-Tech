@@ -25,12 +25,12 @@ export function LanguageToggle() {
   return (
     <button
       onClick={toggleLocale}
-      className="min-h-[44px] px-3 py-2 rounded-xl flex items-center gap-1.5 text-xs font-bold text-foreground/80 hover:text-foreground hover:bg-muted border border-border/60 transition-all select-none focus:outline-none focus:ring-2 focus:ring-primary/40"
+      className="min-h-[44px] px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 text-xs font-bold text-foreground/80 hover:text-foreground hover:bg-muted border border-border/60 transition-all select-none focus:outline-none focus:ring-2 focus:ring-primary/40"
       aria-label={dict.common.switchLanguage}
       title={dict.common.switchLanguage}
     >
       <Globe className="w-4 h-4 text-primary shrink-0" />
-      <span className="font-semibold">{isArabic ? "English" : "العربية"}</span>
+      <span className="font-semibold hidden sm:inline">{isArabic ? "English" : "العربية"}</span>
     </button>
   );
 }

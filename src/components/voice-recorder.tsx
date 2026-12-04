@@ -96,6 +96,12 @@ export function VoiceRecorder({
   const audioContextRef = React.useRef<AudioContext | null>(null)
   const analyserRef = React.useRef<AnalyserNode | null>(null)
   const animationFrameRef = React.useRef<number | null>(null)
+  // Guards against double-start (double tap / tap while the mic permission is pending)
+  const isStartingRef = React.useRef(false)
+  const heardSoundRef = React.useRef(false)
+  const autoStopRef = React.useRef<NodeJS.Timeout | null>(null)
+  const [silentWarning, setSilentWarning] = React.useState(false)
+  const AUTO_STOP_SECONDS = maxDuration && maxDuration > 0 ? maxDuration + 2 : 45
 
   const activeSentence = sentences[currentIndex]
   const savedRecord = recordedMap[activeSentence.id]
@@ -108,10 +114,35 @@ export function VoiceRecorder({
   React.useEffect(() => {
     return () => {
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current)
+      if (autoStopRef.current) clearTimeout(autoStopRef.current)
+      try {
+        const rec = mediaRecorderRef.current
+        if (rec && rec.state !== "inactive") {
+          rec.onstop = null
+          rec.stop()
+          rec.stream.getTracks().forEach(t => t.stop())
+        }
+      } catch (e) {}
       if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current)
       if (audioContextRef.current) audioContextRef.current.close()
     }
   }, [])
+
+  // Warn when the mic seems silent for a while during recording
+  React.useEffect(() => {
+    if (!recordingId) { setSilentWarning(false); return }
+    heardSoundRef.current = false
+    // About 3s of silence before and after the sentence is expected, so only warn if
+    // no sound at all was heard during the first 10 seconds.
+    const t = setTimeout(() => { if (!heardSoundRef.current) setSilentWarning(true) }, 10000)
+    return () => clearTimeout(t)
+  }, [recordingId])
+  React.useEffect(() => {
+    if (volumeLevel >= 8) {
+      heardSoundRef.current = true
+      if (silentWarning) setSilentWarning(false)
+    }
+  }, [volumeLevel, silentWarning])
 
   // Clear local recording state if user changes sentence without saving
   React.useEffect(() => {
@@ -190,6 +221,13 @@ export function VoiceRecorder({
   }
 
   const startRecording = async (sentenceId: string) => {
+    // Ignore a second start while one is starting or already recording
+    if (isStartingRef.current || (mediaRecorderRef.current && mediaRecorderRef.current.state === "recording")) return
+    isStartingRef.current = true
+    // Always clear any leftover timer before starting a new one
+    if (timerIntervalRef.current) { clearInterval(timerIntervalRef.current); timerIntervalRef.current = null }
+    if (autoStopRef.current) { clearTimeout(autoStopRef.current); autoStopRef.current = null }
+    setSilentWarning(false)
     // Clear any previous unsaved local recordings
     if (localAudioUrl) {
       URL.revokeObjectURL(localAudioUrl)
@@ -240,9 +278,16 @@ export function VoiceRecorder({
 
       // Recording timer
       const startTime = Date.now()
+      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current)
       timerIntervalRef.current = setInterval(() => {
         setRecordingTime(parseFloat(((Date.now() - startTime) / 1000).toFixed(1)))
       }, 100)
+      // Safety net: stop automatically so a forgotten recording can never run for minutes
+      autoStopRef.current = setTimeout(() => {
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state === "recording") {
+          mediaRecorderRef.current.stop()
+        }
+      }, AUTO_STOP_SECONDS * 1000)
 
       recorder.ondataavailable = (e) => {
         if (e.data.size > 0) {
@@ -256,10 +301,16 @@ export function VoiceRecorder({
         stream.getTracks().forEach(t => t.stop())
 
         setVolumeLevel(0)
-        if (timerIntervalRef.current) clearInterval(timerIntervalRef.current)
+        if (timerIntervalRef.current) { clearInterval(timerIntervalRef.current); timerIntervalRef.current = null }
+        if (autoStopRef.current) { clearTimeout(autoStopRef.current); autoStopRef.current = null }
+        isStartingRef.current = false
+        setSilentWarning(false)
 
         const rawBlob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/mp4" })
-        const durationMs = recordingTime * 1000;
+        // Real elapsed time from the clock (the old code read a stale state value captured when recording started)
+        const finalSeconds = parseFloat(((Date.now() - startTime) / 1000).toFixed(1))
+        setRecordingTime(finalSeconds)
+        const durationMs = finalSeconds * 1000;
         
         // Fix WebM duration for Android/Chrome to prevent Cloudinary upload rejection
         if (rawBlob.type.includes("webm") && durationMs > 0) {
@@ -278,8 +329,10 @@ export function VoiceRecorder({
       }
 
       recorder.start()
+      isStartingRef.current = false
       setRecordingId(sentenceId)
     } catch (e: any) {
+      isStartingRef.current = false
       alert("Microphone Error: " + (e.message || "Could not access microphone or feature is not supported on this device."))
       console.error("Recording error:", e)
     }
@@ -629,6 +682,13 @@ export function VoiceRecorder({
                   <span className="w-2.5 h-2.5 rounded-full bg-red-500"></span>
                   Recording... ({recordingTime.toFixed(1)}s)
                 </div>
+
+                {silentWarning && (
+                  <div className="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-xl text-xs font-semibold text-yellow-700 dark:text-yellow-500 text-center">
+                    لا أسمع صوتاً من الميكروفون. تأكد أنه يعمل وتحدث بوضوح، أو اضغط إيقاف وأعد المحاولة.
+                    <span className="block" dir="ltr">No sound from the microphone. Check it and speak clearly, or stop and try again.</span>
+                  </div>
+                )}
 
                 {/* Audio Waveform Visualizer */}
                 <AudioWaveformVisualizer
