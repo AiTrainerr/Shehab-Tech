@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma"
 import { getApiUser } from "@/lib/api-auth"
 import { createClientServer } from "@/lib/supabase"
-import { fillTemplate, finalizeName, genderForName } from "@/lib/naming"
+import { buildPersonNames } from "@/lib/naming"
 import { uploadAudioToCloudinary, deleteFromCloudinary } from "@/lib/cloudinary"
 import { createAuditLog } from "@/app/actions/audit"
 import { revalidatePath } from "next/cache"
@@ -722,38 +722,14 @@ export async function getApplicationFileNames(applicationIds: string[]) {
         select: { status: true, sentence: { select: { order: true, audioId: true, text: true } } },
       })
       recs.sort((a, b) => a.sentence.order - b.sentence.order)
+      const built = buildPersonNames(
+        app.project,
+        { speakerCode: app.speakerCode, firstName: app.user.firstName, lastName: app.user.lastName, gender: app.user.gender, age: app.user.age },
+        recs.map(r => r.sentence)
+      )
       const code = app.speakerCode && app.speakerCode !== "G_PENDING" ? app.speakerCode : ""
-      const gName = genderForName(app.user.gender)
-      const base = {
-        speakerCode: code, firstName: app.user.firstName, lastName: app.user.lastName,
-        gender: gName, rawGender: app.user.gender, age: app.user.age,
-      }
-      let zipRule = app.project.zipNamingRule || "FULL"
-      if (zipRule === "FULL") zipRule = "[speakerCode]_[firstName]_[lastName]_[gender]_[age]"
-      else if (zipRule === "ANONYMOUS") zipRule = "[speakerCode]_[gender]_[age]"
-      else if (zipRule === "SPEAKER_ONLY") zipRule = code ? "[speakerCode]" : "[firstName]_[lastName]"
-      let folder = finalizeName(fillTemplate(zipRule, base))
-      if (!folder) folder = `${app.user.firstName || "User"}_${app.user.lastName || "Member"}`
-      const ext = (app.project.audioFormat || "WAV").toLowerCase()
-      const used = new Set<string>()
-      const files = recs.map(r => {
-        let name: string
-        if (app.project.customFileNaming) {
-          name = finalizeName(fillTemplate(app.project.customFileNaming, { ...base, audioId: r.sentence.audioId, order: r.sentence.order, text: r.sentence.text }))
-          if (!name) name = r.sentence.audioId || String(r.sentence.order).padStart(3, "0")
-        } else if (r.sentence.audioId) {
-          name = r.sentence.audioId
-        } else if (app.project.namingRule === "TEXT") {
-          name = (r.sentence.text || "").trim().replace(/[\/\\:\*\?"<>\|]/g, "_").replace(/\s+/g, "_").slice(0, 80)
-        } else {
-          name = String(r.sentence.order).padStart(3, "0")
-        }
-        let candidate = `${name}.${ext}`
-        let n = 1
-        while (used.has(candidate.toLowerCase())) { candidate = `${name}_${n}.${ext}`; n++ }
-        used.add(candidate.toLowerCase())
-        return { name: candidate, order: r.sentence.order, status: String(r.status) }
-      })
+      const folder = built.folder
+      const files = recs.map((r, i) => ({ name: built.files[i], order: r.sentence.order, status: String(r.status) }))
       rows.push({ applicationId: app.id, speakerCode: code, folder, files })
     }
     return { success: true as const, rows }

@@ -75,3 +75,85 @@ export function genderForName(gender?: string | null): string {
   if (g === "female" || g === "أنثى" || g === "انثى") return "female"
   return gender
 }
+
+// Folder names keep spaces (as the ZIP download always did); only bad characters are cleaned.
+export function finalizeFolder(name: string): string {
+  return name
+    .replace(/[\/\\:\*\?"<>\|]/g, "_")
+    .replace(/_+/g, "_")
+    .replace(/^_|_$/g, "")
+    .trim()
+}
+
+export type PersonForNames = {
+  speakerCode?: string | null
+  firstName?: string | null
+  lastName?: string | null
+  gender?: string | null
+  age?: number | string | null
+}
+export type ProjectForNames = {
+  customFileNaming?: string | null
+  zipNamingRule?: string | null
+  namingRule?: string | null
+  audioFormat?: string | null
+}
+export type SentenceForNames = { order: number; audioId?: string | null; text?: string | null }
+
+// Single source of truth for ZIP folder + file names. Used by the ZIP download and by the
+// Excel "Files by person" sheet so the two always agree.
+export function buildPersonNames(
+  project: ProjectForNames,
+  person: PersonForNames,
+  sentences: SentenceForNames[],
+  targetFormat?: string
+): { folder: string; files: string[] } {
+  const code = person.speakerCode && person.speakerCode !== "G_PENDING" ? person.speakerCode : ""
+  const g = genderForName(person.gender)
+  const ageStr = person.age ? String(person.age) : ""
+  const base: NameParts = {
+    speakerCode: code,
+    firstName: person.firstName,
+    lastName: person.lastName,
+    gender: g,
+    rawGender: person.gender,
+    age: ageStr,
+  }
+
+  let zipRule = project.zipNamingRule || "FULL"
+  if (zipRule === "FULL") zipRule = "[speakerCode]_[firstName]_[lastName]_[gender]_[age]"
+  else if (zipRule === "ANONYMOUS") zipRule = "[speakerCode]_[gender]_[age]"
+  else if (zipRule === "SPEAKER_ONLY") zipRule = code ? "[speakerCode]" : "[firstName]_[lastName]"
+  let folder = finalizeFolder(fillTemplate(zipRule, base))
+  if (!folder) {
+    folder = `${person.firstName || "User"}_${person.lastName || "Member"}`
+      .replace(/[\/\\:\*\?"<>\|]/g, "_")
+      .replace(/_+/g, "_")
+  }
+
+  const ext = (targetFormat || project.audioFormat || "WAV").toLowerCase()
+  const used = new Set<string>()
+  const unique = (baseName: string) => {
+    let candidate = `${baseName}.${ext}`
+    let n = 1
+    while (used.has(candidate.toLowerCase())) {
+      candidate = `${baseName}_${n}.${ext}`
+      n++
+    }
+    used.add(candidate.toLowerCase())
+    return candidate
+  }
+
+  const files = sentences.map((s) => {
+    const padded = String(s.order).padStart(3, "0")
+    if (project.customFileNaming) {
+      let name = finalizeName(fillTemplate(project.customFileNaming, { ...base, audioId: s.audioId, order: s.order, text: s.text }))
+      if (!name) name = s.audioId || padded
+      return unique(name)
+    }
+    if (s.audioId) return unique(s.audioId)
+    if (project.namingRule === "TEXT") return unique(cleanName(s.text || "").slice(0, 80))
+    return `${padded}.${ext}`
+  })
+  return { folder, files }
+}
