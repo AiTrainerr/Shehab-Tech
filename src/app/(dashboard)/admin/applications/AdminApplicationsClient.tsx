@@ -1,5 +1,6 @@
 "use client"
 
+import { getApplicationFileNames } from "@/app/actions/recordings"
 import * as React from "react"
 import Link from "next/link"
 import { Check, X, Search, FileText, User, BadgeCheck, Mic2, Download, Clock, ChevronDown, Lock, CheckCircle2, Sliders } from "lucide-react"
@@ -509,6 +510,45 @@ export function AdminApplicationsClient({ applications }: { applications: Applic
           }
         });
       });
+
+      // Second sheet: every audio file name per person (same names as the ZIP download)
+      try {
+        const fileRes = await getApplicationFileNames(filtered.map(a => a.id));
+        if (fileRes.success) {
+          const filesSheet = workbook.addWorksheet('Files by person');
+          filesSheet.columns = [
+            { header: 'Speaker Code', key: 'code', width: 16 },
+            { header: 'Name', key: 'name', width: 26 },
+            { header: 'Email', key: 'email', width: 30 },
+            { header: 'Project', key: 'project', width: 30 },
+            { header: 'Folder Name', key: 'folder', width: 34 },
+            { header: 'File Name', key: 'file', width: 50 },
+            { header: 'Sentence #', key: 'order', width: 12 },
+            { header: 'QC Status', key: 'status', width: 14 },
+          ];
+          const byId = new Map(filtered.map(a => [a.id, a]));
+          fileRes.rows.forEach((r: any) => {
+            const app = byId.get(r.applicationId);
+            if (!app) return;
+            const base = { code: r.speakerCode, name: `${app.user.firstName} ${app.user.lastName}`, email: app.user.email, project: app.project.title, folder: r.folder };
+            if (r.files.length === 0) {
+              filesSheet.addRow({ ...base, file: '', order: '', status: '' });
+            } else {
+              r.files.forEach((f: any) => filesSheet.addRow({ ...base, file: f.name, order: f.order, status: f.status }));
+            }
+          });
+          const hr = filesSheet.getRow(1);
+          hr.eachCell((cell) => {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF002060' } };
+            cell.font = { color: { argb: 'FFFFFFFF' }, bold: true };
+            cell.alignment = { vertical: 'middle', horizontal: 'center' };
+          });
+          filesSheet.views = [{ state: 'frozen', ySplit: 1 }];
+          filesSheet.autoFilter = { from: 'A1', to: 'H1' };
+        }
+      } catch (e) {
+        console.error("File names sheet failed:", e);
+      }
 
       const buffer = await workbook.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });

@@ -1,4 +1,5 @@
 "use server"
+import { extractStartCode } from "@/lib/naming"
 
 import { prisma } from "@/lib/prisma"
 import { uploadToSupabase } from "@/lib/storage"
@@ -518,6 +519,24 @@ export async function approveApplication(applicationId: string) {
             },
             orderBy: { speakerCode: 'desc' }
           });
+
+          // Optional numeric codes: template token [start:2006] makes codes 2006, 2007, ...
+          const projNaming = await tx.project.findUnique({
+            where: { id: currentApp.projectId },
+            select: { customFileNaming: true, zipNamingRule: true }
+          });
+          const startCode = extractStartCode(projNaming?.customFileNaming, projNaming?.zipNamingRule);
+          if (startCode !== null) {
+            const numericApps = await tx.application.findMany({
+              where: { projectId: currentApp.projectId, speakerCode: { not: null } },
+              select: { speakerCode: true }
+            });
+            const used = numericApps
+              .map(a => (a.speakerCode && /^\d+$/.test(a.speakerCode)) ? parseInt(a.speakerCode, 10) : -1)
+              .filter(n => n >= 0);
+            const next = used.length > 0 ? Math.max(startCode - 1, ...used) + 1 : startCode;
+            return String(next);
+          }
 
           let nextNumber = 1;
           if (lastApp && lastApp.speakerCode) {

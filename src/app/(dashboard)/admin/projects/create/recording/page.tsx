@@ -1,5 +1,6 @@
 "use client"
 
+import { NamingPresetBuilder } from "@/components/naming-preset-builder"
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -81,6 +82,7 @@ export default function CreateRecordingProjectPage() {
     { label: "رقم الجملة (ID) من الشيت", value: "[audioId]" },
     { label: "ترقيم تسلسلي (001, 002, 003)", value: "[order]" },
     { label: "الجنس (Gender)", value: "[gender]" },
+    { label: "الجنس حرف (M / F)", value: "[genderLetter]" },
     { label: "العمر (Age)", value: "[age]" },
   ]
   const appendVariable = (val: string) => {
@@ -651,6 +653,8 @@ export default function CreateRecordingProjectPage() {
                       مسح
                     </button>
                   </div>
+
+                  <NamingPresetBuilder onApply={(f, z) => { setCustomNaming(f); setZipNamingRule(z) }} />
 
                   <div className="flex flex-col sm:flex-row gap-2 pt-3 border-t border-border/60">
                     <input

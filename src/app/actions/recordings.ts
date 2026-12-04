@@ -1,7 +1,9 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
+import { getApiUser } from "@/lib/api-auth"
 import { createClientServer } from "@/lib/supabase"
+import { stripControlTokens, genderLetter, fillTemplate, finalizeName, genderForName } from "@/lib/naming"
 import { uploadAudioToCloudinary, deleteFromCloudinary } from "@/lib/cloudinary"
 import { createAuditLog } from "@/app/actions/audit"
 import { revalidatePath } from "next/cache"
@@ -208,7 +210,8 @@ export async function uploadVoiceRecording(
     const sentenceIdString = sentence.audioId ? sentence.audioId : `Sentence_${sentence.order}`;
     
     if (sentence.project.customFileNaming) {
-      let customName = sentence.project.customFileNaming
+      let customName = stripControlTokens(sentence.project.customFileNaming)
+        .replace(/\[genderLetter\]/g, genderLetter(dbUser.gender))
         .replace(/\[speakerCode\]/g, application?.speakerCode || "UNKNOWN")
         .replace(/\[audioId\]/g, sentence.audioId || paddedOrder)
         .replace(/\[gender\]/g, dbUser.gender === "MALE" ? "Male" : dbUser.gender === "FEMALE" ? "Female" : "Unknown")
@@ -692,3 +695,68 @@ export async function setAcceptedSentencesCount(
   }
 }
 
+
+// ─── Admin: file names per person (for the Excel report) ──────────────────
+// Returns, for each application, the folder name and the audio file names the
+// ZIP download will contain (same naming rules as /api/recordings/download).
+export async function getApplicationFileNames(applicationIds: string[]) {
+  try {
+    const caller = await getApiUser()
+    if (!caller || !["ADMIN", "SUPER_ADMIN", "MODERATOR", "QC_REVIEWER"].includes(caller.role)) {
+      return { success: false as const, error: "Not allowed", rows: [] as any[] }
+    }
+    const apps = await prisma.application.findMany({
+      where: { id: { in: applicationIds.slice(0, 500) } },
+      select: {
+        id: true, projectId: true, userId: true, speakerCode: true,
+        user: { select: { firstName: true, lastName: true, age: true, gender: true } },
+        project: { select: { customFileNaming: true, zipNamingRule: true, namingRule: true, audioFormat: true } }
+      }
+    })
+    const rows: { applicationId: string; speakerCode: string; folder: string; files: { name: string; order: number; status: string }[] }[] = []
+    for (const app of apps) {
+      const recs = await prisma.voiceRecording.findMany({
+        where: { userId: app.userId, sentence: { projectId: app.projectId } },
+        select: { status: true, sentence: { select: { order: true, audioId: true, text: true } } },
+      })
+      recs.sort((a, b) => a.sentence.order - b.sentence.order)
+      const code = app.speakerCode && app.speakerCode !== "G_PENDING" ? app.speakerCode : ""
+      const gName = genderForName(app.user.gender)
+      const base = {
+        speakerCode: code, firstName: app.user.firstName, lastName: app.user.lastName,
+        gender: gName, rawGender: app.user.gender, age: app.user.age,
+      }
+      let zipRule = app.project.zipNamingRule || "FULL"
+      if (zipRule === "FULL") zipRule = "[speakerCode]_[firstName]_[lastName]_[gender]_[age]"
+      else if (zipRule === "ANONYMOUS") zipRule = "[speakerCode]_[gender]_[age]"
+      else if (zipRule === "SPEAKER_ONLY") zipRule = code ? "[speakerCode]" : "[firstName]_[lastName]"
+      let folder = finalizeName(fillTemplate(zipRule, base))
+      if (!folder) folder = `${app.user.firstName || "User"}_${app.user.lastName || "Member"}`
+      const ext = (app.project.audioFormat || "WAV").toLowerCase()
+      const used = new Set<string>()
+      const files = recs.map(r => {
+        let name: string
+        if (app.project.customFileNaming) {
+          name = finalizeName(fillTemplate(app.project.customFileNaming, { ...base, audioId: r.sentence.audioId, order: r.sentence.order, text: r.sentence.text }))
+          if (!name) name = r.sentence.audioId || String(r.sentence.order).padStart(3, "0")
+        } else if (r.sentence.audioId) {
+          name = r.sentence.audioId
+        } else if (app.project.namingRule === "TEXT") {
+          name = (r.sentence.text || "").trim().replace(/[\/\\:\*\?"<>\|]/g, "_").replace(/\s+/g, "_").slice(0, 80)
+        } else {
+          name = String(r.sentence.order).padStart(3, "0")
+        }
+        let candidate = `${name}.${ext}`
+        let n = 1
+        while (used.has(candidate.toLowerCase())) { candidate = `${name}_${n}.${ext}`; n++ }
+        used.add(candidate.toLowerCase())
+        return { name: candidate, order: r.sentence.order, status: String(r.status) }
+      })
+      rows.push({ applicationId: app.id, speakerCode: code, folder, files })
+    }
+    return { success: true as const, rows }
+  } catch (e: any) {
+    console.error("getApplicationFileNames error:", e)
+    return { success: false as const, error: "Failed", rows: [] as any[] }
+  }
+}

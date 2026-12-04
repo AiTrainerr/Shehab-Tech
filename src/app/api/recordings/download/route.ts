@@ -1,3 +1,4 @@
+import { fillTemplate, finalizeName } from "@/lib/naming"
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { cookies } from "next/headers"
@@ -155,12 +156,14 @@ export async function GET(request: NextRequest) {
       zipNamingRule = effectiveSpeakerCode ? "[speakerCode]" : "[firstName]_[lastName]"
     }
 
-    outerFolderName = zipNamingRule
-      .replace(/\[speakerCode\]/g, effectiveSpeakerCode)
-      .replace(/\[firstName\]/g, candidate.firstName || "")
-      .replace(/\[lastName\]/g, candidate.lastName || "")
-      .replace(/\[gender\]/g, genderForFolder !== "N-A" ? genderForFolder : "")
-      .replace(/\[age\]/g, ageFolderStr !== "N-A" ? ageFolderStr : "")
+    outerFolderName = fillTemplate(zipNamingRule, {
+      speakerCode: effectiveSpeakerCode,
+      firstName: candidate.firstName,
+      lastName: candidate.lastName,
+      gender: genderForFolder !== "N-A" ? genderForFolder : "",
+      rawGender: candidate.gender,
+      age: ageFolderStr !== "N-A" ? ageFolderStr : "",
+    })
     
     // Clean up invalid characters, multiple underscores, or leading/trailing underscores
     outerFolderName = outerFolderName
@@ -193,17 +196,18 @@ export async function GET(request: NextRequest) {
           const paddedOrder = String(sentence.order).padStart(3, '0')
           // Priority: customFileNaming > audioId from batch scripts > TEXT naming > SEQUENCE
           if (project.customFileNaming) {
-            let customName = project.customFileNaming
-            customName = customName.replace(/\[speakerCode\]/g, effectiveSpeakerCode)
-            customName = customName.replace(/\[firstName\]/g, candidate.firstName || "")
-            customName = customName.replace(/\[lastName\]/g, candidate.lastName || "")
-            customName = customName.replace(/\[audioId\]/g, sentence.audioId || "NA")
-            customName = customName.replace(/\[gender\]/g, genderForFolder !== "N-A" ? genderForFolder : "")
-            customName = customName.replace(/\[age\]/g, ageFolderStr !== "N-A" ? ageFolderStr : "")
-            customName = customName.replace(/\[order\]/g, paddedOrder)
-            customName = customName.replace(/\[text\]/g, cleanFilename(sentence.text).slice(0, 30))
-            
-            customName = cleanFilename(customName).replace(/_+/g, '_').replace(/^_|_$/g, '')
+            let customName = fillTemplate(project.customFileNaming, {
+              speakerCode: effectiveSpeakerCode,
+              firstName: candidate.firstName,
+              lastName: candidate.lastName,
+              gender: genderForFolder !== "N-A" ? genderForFolder : "",
+              rawGender: candidate.gender,
+              age: ageFolderStr !== "N-A" ? ageFolderStr : "",
+              audioId: sentence.audioId,
+              order: sentence.order,
+              text: sentence.text,
+            })
+            customName = finalizeName(customName)
             if (!customName) customName = sentence.audioId || paddedOrder
             innerFilename = getUniqueFilename(customName, ext)
           } else if (sentence.audioId) {
