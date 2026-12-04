@@ -83,6 +83,7 @@ export default function CreateRecordingProjectPage() {
     { label: "ترقيم تسلسلي (001, 002, 003)", value: "[order]" },
     { label: "الجنس (Gender)", value: "[gender]" },
     { label: "الجنس حرف (M / F)", value: "[genderLetter]" },
+    { label: "Wake word من نص الجملة (HiBixby)", value: "[wakeWord]" },
     { label: "العمر (Age)", value: "[age]" },
   ]
   const appendVariable = (val: string) => {

@@ -212,6 +212,7 @@ export async function uploadVoiceRecording(
     if (sentence.project.customFileNaming) {
       let customName = stripControlTokens(sentence.project.customFileNaming)
         .replace(/\[genderLetter\]/g, genderLetter(dbUser.gender))
+        .replace(/\[wakeWord\]/g, "")
         .replace(/\[speakerCode\]/g, application?.speakerCode || "UNKNOWN")
         .replace(/\[audioId\]/g, sentence.audioId || paddedOrder)
         .replace(/\[gender\]/g, dbUser.gender === "MALE" ? "Male" : dbUser.gender === "FEMALE" ? "Female" : "Unknown")

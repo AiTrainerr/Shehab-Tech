@@ -12,7 +12,7 @@ export function NamingPresetBuilder({ onApply }: { onApply: (fileTemplate: strin
 
   const apply = () => {
     const head = [locale.trim(), "[genderLetter]", fixedWord.trim(), region.trim()].filter(Boolean)
-    const fileParts = [...head, wakeWord.trim(), "[speakerCode]", "[order]"].filter(Boolean)
+    const fileParts = [...head, (wakeWord.trim() || "[wakeWord]"), "[speakerCode]", "[order]"].filter(Boolean)
     const folderParts = [...head, "[speakerCode]"].filter(Boolean)
     const start = /^\d+$/.test(startCode.trim()) ? `[start:${startCode.trim()}]` : ""
     onApply(fileParts.join("_") + start, folderParts.join("_"))
@@ -29,7 +29,7 @@ export function NamingPresetBuilder({ onApply }: { onApply: (fileTemplate: strin
         <input className={input} placeholder="Locale (ar-SA)" value={locale} onChange={e => setLocale(e.target.value)} />
         <input className={input} placeholder="Fixed word (minor)" value={fixedWord} onChange={e => setFixedWord(e.target.value)} />
         <input className={input} placeholder="Region (optional)" value={region} onChange={e => setRegion(e.target.value)} />
-        <input className={input} placeholder="Wake word (HiBixby)" value={wakeWord} onChange={e => setWakeWord(e.target.value)} />
+        <input className={input} placeholder="Wake word (empty = from sentence)" value={wakeWord} onChange={e => setWakeWord(e.target.value)} />
         <input className={input} placeholder="First speaker code (2006)" value={startCode} onChange={e => setStartCode(e.target.value)} inputMode="numeric" />
       </div>
       <button type="button" onClick={apply} className="px-4 py-2 text-xs font-bold bg-primary text-primary-foreground rounded-lg hover:opacity-90">

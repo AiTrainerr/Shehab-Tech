@@ -25,6 +25,12 @@ export function genderLetter(gender?: string | null): string {
   return ""
 }
 
+// "Hi Bixby, play music" -> "HiBixby"; "Hi Samsung" -> "HiSamsung". Empty if the text has no wake word.
+export function wakeWordFromText(text?: string | null): string {
+  const m = (text || "").trim().match(/^(hi|hey|ok|okay)[\s_-]+([A-Za-z]+)/i)
+  return m ? `${m[1][0].toUpperCase()}${m[1].slice(1).toLowerCase()}${m[2][0].toUpperCase()}${m[2].slice(1).toLowerCase()}` : ""
+}
+
 export function cleanName(text: string): string {
   return text.trim().replace(/[\/\\:\*\?"<>\|]/g, "_").replace(/\s+/g, "_")
 }
@@ -48,6 +54,7 @@ export function fillTemplate(template: string, p: NameParts): string {
     .replace(/\[speakerCode\]/g, p.speakerCode || "")
     .replace(/\[firstName\]/g, p.firstName || "")
     .replace(/\[lastName\]/g, p.lastName || "")
+    .replace(/\[wakeWord\]/g, wakeWordFromText(p.text))
     .replace(/\[audioId\]/g, p.audioId || "NA")
     .replace(/\[genderLetter\]/g, genderLetter(p.rawGender ?? p.gender))
     .replace(/\[gender\]/g, p.gender || "")
