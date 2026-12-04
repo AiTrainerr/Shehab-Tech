@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { getApiUser } from "@/lib/api-auth"
 
 export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams.get("q")?.trim()
-  const isAdmin = req.nextUrl.searchParams.get("admin") === "true"
+  const apiUser = await getApiUser()
+  if (!apiUser) return NextResponse.json({ results: [] }, { status: 401 })
+  // Only staff may use the admin (user) search, whatever the query string says
+  const isAdmin = req.nextUrl.searchParams.get("admin") === "true" && apiUser.isStaff
 
   if (!q || q.length < 2) {
     return NextResponse.json({ results: [] })

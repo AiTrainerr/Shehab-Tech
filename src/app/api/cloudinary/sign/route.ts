@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server"
 import { createHash } from "crypto"
+import { getApiUser } from "@/lib/api-auth"
 
 export async function POST(req: Request) {
+  const apiUser = await getApiUser()
+  if (!apiUser || !apiUser.isStaff) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   try {
     const timestamp = Math.round(new Date().getTime() / 1000)
     const folder = "shehab-tech/transcription"

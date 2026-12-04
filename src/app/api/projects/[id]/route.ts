@@ -1,10 +1,13 @@
 import { prisma } from "@/lib/prisma"
 import { NextResponse } from "next/server"
+import { getApiUser } from "@/lib/api-auth"
 
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const apiUser = await getApiUser()
+  if (!apiUser || !apiUser.isStaff) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   try {
     const { id } = await params
     const project = await prisma.project.findUnique({
