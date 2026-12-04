@@ -106,18 +106,18 @@ export default function RegisterPage() {
           <h2 className="text-3xl font-black text-foreground mb-4">Join the Elite Workforce</h2>
           <p className="text-foreground/70 mb-12">Complete your profile to unlock premium AI data collection projects globally.</p>
           
-          <div className="space-y-8 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-border before:to-transparent">
+          <div className="space-y-6">
             {[
               { num: 1, title: "Account Info", desc: "Basic login details" },
               { num: 2, title: "Personal Details", desc: "Identity & demographic" },
               { num: 3, title: "Contact", desc: "Phone & WhatsApp" },
               { num: 4, title: "Verification", desc: "ID & Selfie upload" }
             ].map((s) => (
-              <div key={s.num} className={`relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active ${step >= s.num ? 'opacity-100' : 'opacity-40'}`}>
-                <div className={`flex items-center justify-center w-10 h-10 rounded-full border-2 bg-card ${step >= s.num ? 'border-primary text-primary shadow-[0_0_15px_rgba(37,99,235,0.5)]' : 'border-border text-foreground/50'} font-bold z-10 relative`}>
+              <div key={s.num} className={`relative flex items-center gap-4 group is-active ${step >= s.num ? 'opacity-100' : 'opacity-40'}`}>
+                <div className={`flex items-center justify-center w-10 h-10 rounded-full border-2 bg-card ${step >= s.num ? 'border-primary text-primary shadow-[0_0_15px_rgba(37,99,235,0.5)]' : 'border-border text-foreground/50'} font-bold z-10 relative shrink-0`}>
                   {step > s.num ? <Shield className="w-5 h-5" /> : s.num}
                 </div>
-                <div className="ml-4 md:ml-0 md:mr-4 w-[calc(100%-3rem)] md:w-[calc(50%-2.5rem)] text-left md:text-right">
+                <div className="min-w-0 flex-1 text-left">
                   <h4 className="font-bold text-foreground">{s.title}</h4>
                   <span className="text-sm text-foreground/60">{s.desc}</span>
                 </div>

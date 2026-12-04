@@ -262,3 +262,8 @@ body {
 .level-pro { background: linear-gradient(135deg, #1d4ed8, #3b82f6); color: #fff; }
 .level-expert { background: linear-gradient(135deg, #b91c1c, #ef4444); color: #fff; }
 .level-star { background: linear-gradient(135deg, #b45309, #d97706); color: #fff; }
+/* English text inside the Arabic (RTL) layout: let each text block resolve its own
+   direction so punctuation such as "!" and "." lands on the correct side. */
+main p, main h1, main h2, main h3, main h4, main li, main td, main th, main label {
+  unicode-bidi: plaintext;
+}

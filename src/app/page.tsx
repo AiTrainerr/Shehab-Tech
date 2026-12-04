@@ -39,8 +39,8 @@ export default function Home() {
               {/* Main Headline */}
               <div className="space-y-4">
                 <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.08] text-foreground">
-                  Data Collection &
-                  <span className="block gradient-text">AI Solutions</span>
+                  {L("Data Collection &", "جمع البيانات و")}
+                  <span className="block gradient-text">{L("AI Solutions", "حلول الذكاء الاصطناعي")}</span>
                 </h1>
                 <p className="text-base sm:text-lg md:text-xl text-foreground/75 max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal">
                   {L("We provide high-quality data collection and AI training datasets tailored for multilingual applications. Built for AI labs and technology companies.","نوفر خدمات جمع بيانات عالية الجودة ومجموعات بيانات لتدريب الذكاء الاصطناعي مخصصة للتطبيقات متعددة اللغات. مصممة لمعامل الذكاء الاصطناعي وشركات التقنية.")}
