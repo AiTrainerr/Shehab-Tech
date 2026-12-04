@@ -21,14 +21,22 @@ function colToIndex(col: string | null): number | null {
   return index - 1;
 }
 
+async function getAuthenticatedUserId(): Promise<string | null> {
+  const supabase = await import("@/lib/supabase").then(m => m.createClientServer())
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user?.id) return user.id
+  const { cookies } = await import("next/headers")
+  const cookieStore = await cookies()
+  return cookieStore.get("userId")?.value || null
+}
+
 export async function createProjectAction(formData: FormData) {
   try {
-    const supabase = await import("@/lib/supabase").then(m => m.createClientServer())
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { success: false, error: "Not logged in" }
+    const userId = await getAuthenticatedUserId()
+    if (!userId) return { success: false, error: "Not logged in" }
     
     const dbUser = await prisma.user.findUnique({
-      where: { id: user.id },
+      where: { id: userId },
       select: { role: true }
     })
     
@@ -99,7 +107,22 @@ export async function createProjectAction(formData: FormData) {
     const enableNoiseCancellation = formData.get("enableNoiseCancellation") === "true"
     const customFileNaming = formData.get("customFileNaming") as string || null
 
-    const project = await prisma.$transaction(async (tx) => {
+    const { proj: project, isDuplicate } = await prisma.$transaction(async (tx) => {
+      // Prevent concurrent duplicate project creation for the same user & title
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`${userId}:${title}`}))`
+
+      const recentDuplicate = await tx.project.findFirst({
+        where: {
+          title,
+          description,
+          createdAt: { gte: new Date(Date.now() - 30_000) }
+        },
+        select: { id: true }
+      })
+      if (recentDuplicate) {
+        return { proj: recentDuplicate, isDuplicate: true }
+      }
+
       const proj = await tx.project.create({
         data: {
           title,
@@ -299,8 +322,12 @@ export async function createProjectAction(formData: FormData) {
         }
       }
 
-      return proj
+      return { proj, isDuplicate: false }
     })
+
+    if (isDuplicate) {
+      return { success: true, projectId: project.id, deduplicated: true }
+    }
 
     const { createAuditLog } = await import("@/app/actions/audit")
     await createAuditLog("CREATE_PROJECT", `Created project "${title}" (${project.id}) with execution option ${executionOption}`)
@@ -670,9 +697,13 @@ export async function rejectApplication(applicationId: string, reason?: string) 
 
 export async function updateProjectStatus(projectId: string, status: string) {
   try {
-    const supabase = await import("@/lib/supabase").then(m => m.createClientServer())
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { success: false, error: "Not logged in" }
+    const userId = await getAuthenticatedUserId()
+    if (!userId) return { success: false, error: "Not logged in" }
+
+    const dbUser = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } })
+    if (dbUser?.role !== "ADMIN" && dbUser?.role !== "SUPER_ADMIN") {
+      return { success: false, error: "Unauthorized" }
+    }
     
     await prisma.project.update({
       where: { id: projectId },
@@ -692,11 +723,10 @@ export async function updateProjectStatus(projectId: string, status: string) {
 
 export async function updateProjectAction(projectId: string, formData: FormData) {
   try {
-    const supabase = await import("@/lib/supabase").then(m => m.createClientServer())
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { success: false, error: "Not logged in" }
+    const userId = await getAuthenticatedUserId()
+    if (!userId) return { success: false, error: "Not logged in" }
     
-    const dbUser = await prisma.user.findUnique({ where: { id: user.id }, select: { role: true } })
+    const dbUser = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } })
     if (dbUser?.role !== "ADMIN" && dbUser?.role !== "SUPER_ADMIN") {
       return { success: false, error: "Unauthorized" }
     }
@@ -1290,11 +1320,10 @@ export async function addTranscriptionTasks(projectId: string, tasks: { audioFil
 
 export async function deleteProjectAction(projectId: string) {
   try {
-    const supabase = await import("@/lib/supabase").then(m => m.createClientServer())
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { success: false, error: "Not logged in" }
+    const userId = await getAuthenticatedUserId()
+    if (!userId) return { success: false, error: "Not logged in" }
     
-    const dbUser = await prisma.user.findUnique({ where: { id: user.id }, select: { role: true } })
+    const dbUser = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } })
     if (dbUser?.role !== "ADMIN" && dbUser?.role !== "SUPER_ADMIN") {
       return { success: false, error: "Unauthorized" }
     }

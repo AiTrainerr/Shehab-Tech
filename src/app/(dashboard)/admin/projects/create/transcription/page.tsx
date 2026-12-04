@@ -31,11 +31,14 @@ export default function CreateTranscriptionProjectPage() {
   }
 
   const [isUploading, setIsUploading] = React.useState(false)
+  const submitLockRef = React.useRef(false)
   const [uploadProgress, setUploadProgress] = React.useState(0)
   const [uploadStatus, setUploadStatus] = React.useState("")
 
   const handleClientSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (submitLockRef.current || isUploading) return
+    submitLockRef.current = true
     setIsUploading(true)
     setUploadStatus("Starting upload...")
     setUploadProgress(0)
@@ -117,6 +120,7 @@ export default function CreateTranscriptionProjectPage() {
     } catch (error: any) {
       console.error(error)
       alert(error.message || "An error occurred during upload")
+      submitLockRef.current = false
       setIsUploading(false)
     }
   }

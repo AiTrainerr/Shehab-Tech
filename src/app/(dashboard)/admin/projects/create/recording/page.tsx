@@ -40,6 +40,7 @@ export default function CreateRecordingProjectPage() {
   const router = useRouter()
   const [currentStep, setCurrentStep] = React.useState(1)
   const [isSubmitting, setIsSubmitting] = React.useState(false)
+  const submitLockRef = React.useRef(false)
 
   // Step 1 States
   const [description, setDescription] = React.useState("")
@@ -250,28 +251,40 @@ export default function CreateRecordingProjectPage() {
           })}
         </div>
 
-        <form action={async (formData) => {
+        <form onSubmit={async (e) => {
+          e.preventDefault()
+          if (submitLockRef.current || isSubmitting) return
+          submitLockRef.current = true
           setIsSubmitting(true)
-          const res = await createProjectAction(formData)
-          if (res.success) {
-            // If BATCH_CODE and we have files queued, upload them before redirecting
-            if (scriptType === "BATCH_CODE" && batchFiles.length > 0) {
-              for (const pf of batchFiles) {
-                if (pf.error || pf.rawData.length === 0) continue
-                const mapped = pf.rawData.map(row => ({
-                  speakerCode: pf.speakerIdx !== -1 ? String(row[pf.speakerIdx] || "").trim() : "",
-                  audioId: pf.audioIdx !== -1 ? String(row[pf.audioIdx] || String(row[pf.speakerIdx] || "")).trim() : "",
-                  text: pf.textIdx !== -1 ? String(row[pf.textIdx] || "").trim() : "",
-                  note: pf.noteIdx !== -1 ? String(row[pf.noteIdx] || "").trim() : "",
-                  speed: pf.speedIdx !== -1 ? String(row[pf.speedIdx] || "normal").trim() : "normal",
-                  order: pf.orderIdx !== -1 ? parseInt(row[pf.orderIdx]) || undefined : undefined,
-                })).filter(item => item.speakerCode && item.text)
-                if (mapped.length > 0) await uploadBatchScripts(res.projectId!, mapped)
+
+          try {
+            const formData = new FormData(e.currentTarget)
+            const res = await createProjectAction(formData)
+            if (res.success) {
+              // If BATCH_CODE and we have files queued, upload them before redirecting
+              if (!("deduplicated" in res && res.deduplicated) && scriptType === "BATCH_CODE" && batchFiles.length > 0) {
+                for (const pf of batchFiles) {
+                  if (pf.error || pf.rawData.length === 0) continue
+                  const mapped = pf.rawData.map(row => ({
+                    speakerCode: pf.speakerIdx !== -1 ? String(row[pf.speakerIdx] || "").trim() : "",
+                    audioId: pf.audioIdx !== -1 ? String(row[pf.audioIdx] || String(row[pf.speakerIdx] || "")).trim() : "",
+                    text: pf.textIdx !== -1 ? String(row[pf.textIdx] || "").trim() : "",
+                    note: pf.noteIdx !== -1 ? String(row[pf.noteIdx] || "").trim() : "",
+                    speed: pf.speedIdx !== -1 ? String(row[pf.speedIdx] || "normal").trim() : "normal",
+                    order: pf.orderIdx !== -1 ? parseInt(row[pf.orderIdx]) || undefined : undefined,
+                  })).filter(item => item.speakerCode && item.text)
+                  if (mapped.length > 0) await uploadBatchScripts(res.projectId!, mapped)
+                }
               }
+              router.push(`/admin/projects/edit/${res.projectId}`)
+            } else {
+              alert(res.error || "حدث خطأ ما")
+              submitLockRef.current = false
+              setIsSubmitting(false)
             }
-            router.push(`/admin/projects/edit/${res.projectId}`)
-          } else {
-            alert(res.error || "حدث خطأ ما")
+          } catch (error: any) {
+            alert(error?.message || "حدث خطأ ما")
+            submitLockRef.current = false
             setIsSubmitting(false)
           }
         }} className="glass p-6 sm:p-8 rounded-3xl border border-border shadow-sm">
@@ -816,7 +829,7 @@ export default function CreateRecordingProjectPage() {
                 التالي
               </button>
             ) : (
-              <button type="submit" disabled={isSubmitting} className="px-8 py-3 bg-green-600 text-white font-bold rounded-xl flex items-center gap-2 hover:bg-green-700 transition-all shadow-lg shadow-green-600/20 hover:-translate-y-0.5 disabled:opacity-50">
+              <button type="submit" disabled={isSubmitting} aria-disabled={isSubmitting} className="px-8 py-3 bg-green-600 text-white font-bold rounded-xl flex items-center gap-2 hover:bg-green-700 transition-all shadow-lg shadow-green-600/20 hover:-translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none">
                 <Save className="w-5 h-5" /> {isSubmitting ? "جاري النشر..." : "نشر المشروع"}
               </button>
             )}
