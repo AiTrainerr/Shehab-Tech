@@ -1,5 +1,5 @@
 "use server"
-import { extractStartCode } from "@/lib/naming"
+import { assignNextSpeakerCode } from "@/lib/speaker-code-assign"
 
 import { prisma } from "@/lib/prisma"
 import { uploadToSupabase } from "@/lib/storage"
@@ -380,15 +380,27 @@ export async function applyToProject(projectId: string, applicationType: "FREELA
 
     const status = project.autoApprove ? "ACCEPTED" : "PENDING"
 
-    await prisma.application.create({
-      data: { projectId, userId: user.id, status, applicationType }
+    // Auto-approved applications get their speaker code right away, exactly like a
+    // manual approval, so numbering keeps going (2006, 2007, ...) without an admin step.
+    const application = await prisma.$transaction(async (tx) => {
+      if (!project.autoApprove) {
+        return await tx.application.create({
+          data: { projectId, userId: user.id, status, applicationType }
+        })
+      }
+      await tx.$executeRaw`SELECT id FROM "Project" WHERE id = ${projectId} FOR UPDATE`
+      const created = await tx.application.create({
+        data: { projectId, userId: user.id, status, applicationType }
+      })
+      const code = await assignNextSpeakerCode(tx, projectId)
+      return await tx.application.update({ where: { id: created.id }, data: { speakerCode: code } })
     })
     
     if (project.autoApprove) {
       await createNotification(
         user.id,
         "Application Auto-Approved!",
-        `Your application for "${project.title}" has been automatically approved.`,
+        `Your application for "${project.title}" has been automatically approved. Your speaker code is ${application.speakerCode}.`,
         `/member/projects/${projectId}`
       )
     }
@@ -478,76 +490,8 @@ export async function approveApplication(applicationId: string) {
       speakerCode = await prisma.$transaction(async (tx) => {
         // Lock the project row to serialize parallel approvals
         await tx.$executeRaw`SELECT id FROM "Project" WHERE id = ${currentApp.projectId} FOR UPDATE`;
-
-        const batchSentences = await tx.projectSentence.findMany({
-          where: { projectId: currentApp.projectId, speakerCode: { not: null } },
-          select: { speakerCode: true },
-          distinct: ['speakerCode']
-        });
-
-        if (batchSentences.length > 0) {
-          const allBatchCodes = batchSentences.map(s => s.speakerCode);
-          const assignedApps = await tx.application.findMany({
-            where: {
-              projectId: currentApp.projectId,
-              speakerCode: { not: null }
-            },
-            select: { speakerCode: true }
-          });
-
-          const assignedSentences = await tx.projectSentence.findMany({
-            where: {
-              projectId: currentApp.projectId,
-              assignedUserId: { not: null },
-              speakerCode: { not: null }
-            },
-            select: { speakerCode: true }
-          });
-
-          const assignedCodes = [
-            ...assignedApps.map(a => a.speakerCode),
-            ...assignedSentences.map(s => s.speakerCode)
-          ];
-
-          const availableCode = allBatchCodes.find(code => !assignedCodes.includes(code));
-          return availableCode || `NO_CODE_AVAILABLE_TEMP_${Date.now()}`;
-        } else {
-          const lastApp = await tx.application.findFirst({
-            where: {
-              projectId: currentApp.projectId,
-              speakerCode: { not: null }
-            },
-            orderBy: { speakerCode: 'desc' }
-          });
-
-          // Optional numeric codes: template token [start:2006] makes codes 2006, 2007, ...
-          const projNaming = await tx.project.findUnique({
-            where: { id: currentApp.projectId },
-            select: { customFileNaming: true, zipNamingRule: true }
-          });
-          const startCode = extractStartCode(projNaming?.customFileNaming, projNaming?.zipNamingRule);
-          if (startCode !== null) {
-            const numericApps = await tx.application.findMany({
-              where: { projectId: currentApp.projectId, speakerCode: { not: null } },
-              select: { speakerCode: true }
-            });
-            const used = numericApps
-              .map(a => (a.speakerCode && /^\d+$/.test(a.speakerCode)) ? parseInt(a.speakerCode, 10) : -1)
-              .filter(n => n >= 0);
-            const next = used.length > 0 ? Math.max(startCode - 1, ...used) + 1 : startCode;
-            return String(next);
-          }
-
-          let nextNumber = 1;
-          if (lastApp && lastApp.speakerCode) {
-            const match = lastApp.speakerCode.match(/G(\d+)/);
-            if (match) {
-              nextNumber = parseInt(match[1]) + 1;
-            }
-          }
-          return `G${nextNumber.toString().padStart(4, '0')}`;
-        }
-      });
+        return await assignNextSpeakerCode(tx, currentApp.projectId)
+      })
     }
 
     const application = await prisma.application.update({
