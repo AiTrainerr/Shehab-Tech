@@ -186,11 +186,6 @@ export function QuoteRequestForm() {
         {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
         {sending ? L("Sending...", "جاري الإرسال...") : L("Send request", "أرسل الطلب")}
       </button>
-
-      <p className="text-[11px] text-foreground/45">
-        {L("Prefer email? Write to ", "تفضل الإيميل؟ ابعت على ")}
-        <a href="mailto:info@shehab-tech.com" className="text-primary hover:underline">info@shehab-tech.com</a>
-      </p>
     </form>
   )
 }
