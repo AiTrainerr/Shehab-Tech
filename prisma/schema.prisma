@@ -402,3 +402,20 @@ model SystemSetting {
   value String @db.Text
   updatedAt DateTime @updatedAt
 }
+
+// Quote requests from the public "Request a Quote" form on the landing page.
+// Needs the SQL in prisma/manual-migrations/2026-12-05_quote_requests.sql applied first.
+model QuoteRequest {
+  id        String   @id @default(cuid())
+  company   String
+  email     String
+  languages String
+  dataType  String
+  volume    String?
+  deadline  String?
+  notes     String?
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

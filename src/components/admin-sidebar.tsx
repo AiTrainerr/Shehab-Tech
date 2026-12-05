@@ -34,6 +34,7 @@ export function AdminSidebar({
     ...(!isModerator ? [{ name: "Users", href: "/admin/users", icon: Users }] : []),
     ...(!isModerator ? [{ name: "Projects", href: "/admin/projects", icon: FolderOpen }] : []),
     ...(showApplications ? [{ name: "Applications", href: "/admin/applications", icon: FileText }] : []),
+    ...(!isModerator ? [{ name: "Quote Requests", href: "/admin/quote-requests", icon: FileText }] : []),
     ...(showQC ? [{ name: "Transcription QA", href: "/admin/transcription", icon: Headphones }] : []),
     ...(!isQA ? [{ name: "Comments", href: "/admin/comments", icon: MessageSquare }] : []),
     { name: "My Profile", href: "/member/profile", icon: BookOpen },
