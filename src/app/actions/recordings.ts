@@ -293,6 +293,85 @@ export async function uploadVoiceRecording(
   }
 }
 
+// ─── Save a recording that the browser uploaded straight to Cloudinary ────
+// The audio itself never passes through this server; this only stores the metadata.
+export async function finalizeVoiceRecording(input: {
+  sentenceId: string
+  publicId: string
+  secureUrl: string
+  fileSize: number
+  duration: number
+  audioFormat: string
+  sampleRate: number
+  bitDepth: number
+  channels: string
+}) {
+  try {
+    const apiUser = await getApiUser()
+    if (!apiUser) return { success: false, error: "Not logged in" }
+
+    const secureUrl = input.secureUrl || ""
+    const publicId = input.publicId || ""
+    // The upload must be one this site signed: our own Cloudinary cloud, this user's folder.
+    if (!/^https:\/\/res\.cloudinary\.com\//.test(secureUrl) || !publicId.includes(`shehab-tech/recordings/${apiUser.id}_`)) {
+      return { success: false, error: "Invalid upload" }
+    }
+
+    const existing = await prisma.voiceRecording.findUnique({
+      where: { sentenceId_userId: { sentenceId: input.sentenceId, userId: apiUser.id } },
+      select: { publicId: true, fileUrl: true },
+    })
+    if (existing && existing.publicId && existing.publicId !== publicId) {
+      await deleteFromCloudinary(existing.publicId, existing.fileUrl)
+    }
+
+    const transformedUrl = getTransformedCloudinaryUrl(secureUrl, input.audioFormat, input.sampleRate)
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000)
+
+    await prisma.voiceRecording.upsert({
+      where: { sentenceId_userId: { sentenceId: input.sentenceId, userId: apiUser.id } },
+      create: {
+        sentenceId: input.sentenceId,
+        userId: apiUser.id,
+        fileUrl: transformedUrl,
+        publicId,
+        expiresAt,
+        status: "PENDING",
+        fileSize: input.fileSize,
+        duration: input.duration,
+        audioFormat: input.audioFormat,
+        sampleRate: input.sampleRate,
+        bitDepth: input.bitDepth,
+        channels: input.channels,
+      },
+      update: {
+        fileUrl: transformedUrl,
+        publicId,
+        expiresAt,
+        status: "PENDING",
+        fileSize: input.fileSize,
+        duration: input.duration,
+        audioFormat: input.audioFormat,
+        sampleRate: input.sampleRate,
+        bitDepth: input.bitDepth,
+        channels: input.channels,
+        movedToCloud: false,
+        rejectionReason: null,
+      },
+    })
+
+    await createAuditLog(
+      "UPLOAD_RECORDING",
+      `Uploaded recording for sentence ${input.sentenceId}. Format: ${input.audioFormat}, Sample Rate: ${input.sampleRate}Hz, Size: ${input.fileSize} bytes`
+    )
+
+    return { success: true, url: transformedUrl }
+  } catch (e: any) {
+    console.error("finalizeVoiceRecording error:", e)
+    return { success: false, error: "Failed to save recording: " + e.message }
+  }
+}
+
 // ─── QC: Review / Approve / Reject Recording (single, no notification) ────
 export async function reviewVoiceRecording(
   recordingId: string,

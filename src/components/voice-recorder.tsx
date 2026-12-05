@@ -5,7 +5,7 @@ import { Mic, Check, Download, AlertTriangle, Play, Square, RotateCcw, Loader2, 
 import { AudioWaveformVisualizer } from "@/components/audio-waveform-visualizer"
 // @ts-ignore
 import fixWebmDuration from "fix-webm-duration"
-import { uploadVoiceRecording, submitAllRecordings, generateProjectZipUrl } from "@/app/actions/recordings"
+import { finalizeVoiceRecording, submitAllRecordings, generateProjectZipUrl } from "@/app/actions/recordings"
 import { isStaleServerActionError } from "@/lib/stale-action"
 
 type Sentence = {
@@ -446,16 +446,45 @@ export function VoiceRecorder({
         fileExt = finalBlob.type.includes("mp4") || finalBlob.type.includes("m4a") ? "mp4" : "webm";
       }
 
-      const formData = new FormData()
-      formData.append("audio", finalBlob, `recording_${activeSentence.id}.${fileExt}`)
-      formData.append("fileSize", finalBlob.size.toString())
-      formData.append("duration", durationSec.toString())
-      formData.append("audioFormat", fileExt.toUpperCase())
-      formData.append("sampleRate", sampleRate.toString())
-      formData.append("bitDepth", bitDepth.toString())
-      formData.append("channels", channels)
+      // 1) Ask the server to sign one upload (no audio leaves the browser for this step).
+      const signRes = await fetch("/api/recordings/sign-upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sentenceId: activeSentence.id, mimeType: finalBlob.type, ext: fileExt }),
+      })
+      const sign = await signRes.json().catch(() => ({} as any))
+      if (!signRes.ok || !sign.cloudName) {
+        throw new Error(sign.error || "Upload could not be started")
+      }
 
-      const res = await uploadVoiceRecording(activeSentence.id, formData)
+      // 2) Send the WAV straight to Cloudinary.
+      const uploadBody = new FormData()
+      uploadBody.append("file", finalBlob, sign.filename || `recording.${fileExt}`)
+      uploadBody.append("api_key", sign.apiKey)
+      uploadBody.append("timestamp", String(sign.timestamp))
+      uploadBody.append("public_id", sign.publicId)
+      uploadBody.append("signature", sign.signature)
+      const cloudRes = await fetch(`https://api.cloudinary.com/v1_1/${sign.cloudName}/auto/upload`, {
+        method: "POST",
+        body: uploadBody,
+      })
+      const cloudJson = await cloudRes.json().catch(() => ({} as any))
+      if (!cloudRes.ok || !cloudJson.secure_url) {
+        throw new Error(cloudJson?.error?.message || "Cloudinary upload failed")
+      }
+
+      // 3) Save the metadata.
+      const res = await finalizeVoiceRecording({
+        sentenceId: activeSentence.id,
+        publicId: cloudJson.public_id,
+        secureUrl: cloudJson.secure_url,
+        fileSize: finalBlob.size,
+        duration: durationSec,
+        audioFormat: fileExt.toUpperCase(),
+        sampleRate,
+        bitDepth,
+        channels,
+      })
       if (res.success && res.url) {
         setRecordedMap(prev => ({
           ...prev,
