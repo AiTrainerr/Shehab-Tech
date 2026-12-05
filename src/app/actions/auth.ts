@@ -57,12 +57,10 @@ export async function registerUser(formData: FormData) {
       solution: formData.get("solution") as string,
       honeypot: formData.get("botcheck_hp") as string,
     })
+    // Registration is never blocked by the quick check. If it did not complete, the
+    // person still gets their account: log it and carry on.
     if (!botCheck.ok) {
-      return {
-        success: false,
-        error: "التحقق السريع لم يكتمل. جرّب تاني بعد لحظة.\nThe quick check did not complete. Please try again.",
-        botCheck: "retry" as const,
-      }
+      console.warn("[bot-check] registration passed without a valid check:", botCheck.reason)
     }
 
     const captchaToken = (formData.get("captchaToken") as string) || ""
@@ -148,20 +146,18 @@ export async function loginUser(formData: FormData) {
       solution: formData.get("solution") as string,
       honeypot: formData.get("botcheck_hp") as string,
     })
+    // The quick check never blocks a sign-in. A slow phone or a stale challenge must
+    // not lock a real person out, so a missing or failed check is only logged.
     if (!botCheck.ok) {
-      return {
-        success: false,
-        error: "التحقق السريع لم يكتمل. جرّب تاني بعد لحظة.\nThe quick check did not complete. Please try again.",
-        botCheck: "retry" as const,
-      }
+      console.warn("[bot-check] sign-in passed without a valid check:", botCheck.reason)
     }
 
     const headersList = await headers()
     const ip = clientIp(headersList)
 
-    const before = await checkLoginThrottle(email, ip)
+    const before = await checkLoginThrottle(email)
     if (before.blocked) {
-      return { success: false, error: throttleMessage(before.minutesLeft, before.scope) }
+      return { success: false, error: throttleMessage(before.minutesLeft) }
     }
 
     const captchaToken = (formData.get("captchaToken") as string) || ""
@@ -179,10 +175,19 @@ export async function loginUser(formData: FormData) {
     })
 
     if (authError) {
-      await recordLoginFailure(email, ip)
-      const after = await checkLoginThrottle(email, ip)
-      if (after.blocked) {
-        return { success: false, error: throttleMessage(after.minutesLeft, after.scope) }
+      // Only a wrong password counts towards the wait. Anything else (an unconfirmed
+      // address, a limit from Supabase) is not the person's fault and must not bring
+      // them closer to being blocked.
+      const wrongPassword =
+        authError.code === "invalid_credentials" ||
+        (authError.status === 400 && /invalid login credentials/i.test(authError.message || ""))
+
+      if (wrongPassword) {
+        await recordLoginFailure(email, ip)
+        const after = await checkLoginThrottle(email)
+        if (after.blocked) {
+          return { success: false, error: throttleMessage(after.minutesLeft) }
+        }
       }
       return { success: false, error: "Invalid email or password" }
     }
