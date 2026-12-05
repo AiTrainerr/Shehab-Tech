@@ -3,7 +3,9 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, Clock, MapPin, Users, Globe2, AlertCircle, Briefcase, DollarSign } from "lucide-react"
 
-export const dynamic = 'force-dynamic'
+// Public pages: cache the rendered page for 60s so a visit does not re-run the
+// database queries. Admin edits show up within a minute.
+export const revalidate = 60
 
 export default async function ProjectDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
