@@ -232,10 +232,9 @@ export function Navbar({ user }: { user?: any }) {
                       </>
                     )}
                     {userRole === "MODERATOR" && <Link href="/member" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">{dict.nav.freelancerDashboard}</Link>}
-                    {(!userRole || userRole !== "MODERATOR" || user?.canApproveApplications) && <Link href="/admin/applications" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Applications</Link>}
+                    {(!userRole || userRole !== "MODERATOR" || user?.canApproveApplications || user?.canReviewQC) && <Link href="/admin/applications" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Applications</Link>}
                     {(!userRole || userRole !== "MODERATOR" || user?.canReviewQC) && (
                       <>
-                        <Link href="/admin/qc" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Audio QC Panel</Link>
                         <Link href="/admin/transcription" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Transcription QA</Link>
                       </>
                     )}
