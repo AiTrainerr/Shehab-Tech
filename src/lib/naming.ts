@@ -55,7 +55,11 @@ export function fillTemplate(template: string, p: NameParts): string {
     .replace(/\[firstName\]/g, p.firstName || "")
     .replace(/\[lastName\]/g, p.lastName || "")
     .replace(/\[wakeWord\]/g, wakeWordFromText(p.text))
-    .replace(/\[audioId\]/g, p.audioId || "NA")
+    // No audioId on the sentence: fall back to the padded order (092, 093 ...) so the name
+    // stays meaningful and unique per sentence. Rendering "NA" here produced hundreds of
+    // identical names ("..._2017_NA", "..._2017_NA_1", ...) and the counter suffix was
+    // mistaken for the sentence number.
+    .replace(/\[audioId\]/g, p.audioId || paddedOrder)
     .replace(/\[genderLetter\]/g, genderLetter(p.rawGender ?? p.gender))
     .replace(/\[gender\]/g, p.gender || "")
     .replace(/\[age\]/g, p.age ? String(p.age) : "")
