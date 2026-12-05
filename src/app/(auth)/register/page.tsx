@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { ArrowRight, UserPlus, Shield, Zap } from "lucide-react"
 import { registerUser } from "@/app/actions/auth"
+import { TurnstileWidget } from "@/components/turnstile-widget"
 import { useRouter, useSearchParams } from "next/navigation"
 
 const countryDialCodes: Record<string, string> = {
@@ -301,6 +302,8 @@ export default function RegisterPage() {
                   </div>
                 )}
             </div>
+
+            <TurnstileWidget />
 
             <div className="flex items-center justify-between pt-6 border-t border-border">
               {step > 1 ? (

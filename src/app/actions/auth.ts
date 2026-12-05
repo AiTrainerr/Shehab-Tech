@@ -3,7 +3,8 @@
 import { prisma } from "@/lib/prisma"
 import { createClientServer } from "@/lib/supabase"
 import { revalidatePath } from "next/cache"
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
+import { checkLoginThrottle, recordLoginFailure, throttleMessage, clientIp, CAPTCHA_REQUIRED_MESSAGE } from "@/lib/login-guard"
 import { createNotification } from "@/app/actions/notifications"
 
 export async function registerUser(formData: FormData) {
@@ -48,6 +49,11 @@ export async function registerUser(formData: FormData) {
       }
     }
 
+    const captchaToken = (formData.get("captchaToken") as string) || ""
+    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captchaToken) {
+      return { success: false, error: CAPTCHA_REQUIRED_MESSAGE }
+    }
+
     const supabase = await createClientServer()
 
     // 1. Sign up in Supabase Auth
@@ -58,7 +64,8 @@ export async function registerUser(formData: FormData) {
         data: {
           first_name: firstName,
           last_name: lastName,
-        }
+        },
+        ...(captchaToken ? { captchaToken } : {}),
       }
     })
 
@@ -118,15 +125,34 @@ export async function loginUser(formData: FormData) {
       return { success: false, error: "Email and password are required" }
     }
 
+    const headersList = await headers()
+    const ip = clientIp(headersList)
+
+    const before = await checkLoginThrottle(email, ip)
+    if (before.blocked) {
+      return { success: false, error: throttleMessage(before.minutesLeft, before.scope) }
+    }
+
+    const captchaToken = (formData.get("captchaToken") as string) || ""
+    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captchaToken) {
+      return { success: false, error: CAPTCHA_REQUIRED_MESSAGE }
+    }
+
     const supabase = await createClientServer()
 
     // 1. Sign in with Supabase Auth
     const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
       email,
-      password
+      password,
+      ...(captchaToken ? { options: { captchaToken } } : {}),
     })
 
     if (authError) {
+      await recordLoginFailure(email, ip)
+      const after = await checkLoginThrottle(email, ip)
+      if (after.blocked) {
+        return { success: false, error: throttleMessage(after.minutesLeft, after.scope) }
+      }
       return { success: false, error: "Invalid email or password" }
     }
 

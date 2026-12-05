@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { ArrowRight, Mail, Lock, Eye, EyeOff, AlertTriangle, Zap } from "lucide-react"
 import { loginUser } from "@/app/actions/auth"
+import { TurnstileWidget } from "@/components/turnstile-widget"
 import { useRouter } from "next/navigation"
 
 function LoginForm() {
@@ -77,6 +78,8 @@ function LoginForm() {
           </button>
         </div>
       </div>
+
+      <TurnstileWidget />
 
       <button disabled={isLoading} type="submit" className="w-full py-3.5 btn-primary rounded-xl font-bold flex items-center justify-center gap-2 disabled:opacity-50 text-base">
         {isLoading ? "Logging in..." : "Log In"} {!isLoading && <ArrowRight className="w-5 h-5" />}
