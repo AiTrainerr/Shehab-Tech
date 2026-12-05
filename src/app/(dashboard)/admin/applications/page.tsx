@@ -59,37 +59,36 @@ export default async function AdminApplicationsPage() {
   const projectIds = Array.from(new Set(applicationsData.map(a => a.projectId)));
   const userIds = Array.from(new Set(applicationsData.map(a => a.userId)));
 
-  const sentencesCount = await prisma.projectSentence.groupBy({
-    by: ['projectId', 'speakerCode'],
-    where: { projectId: { in: projectIds } },
-    _count: { _all: true }
-  });
-  
+  // One round trip for both sentence breakdowns instead of two sequential queries.
+  const sentenceCounts = await prisma.$queryRaw<any[]>`
+    SELECT 'spk' AS kind, s."projectId" AS project_id, s."speakerCode" AS k, COUNT(*)::int AS n
+    FROM "ProjectSentence" s
+    WHERE s."projectId" IN (${Prisma.join(projectIds)})
+    GROUP BY 1, 2, 3
+    UNION ALL
+    SELECT 'asg', s."projectId", s."assignedUserId", COUNT(*)::int
+    FROM "ProjectSentence" s
+    WHERE s."projectId" IN (${Prisma.join(projectIds)}) AND s."assignedUserId" IN (${Prisma.join(userIds)})
+    GROUP BY 1, 2, 3
+  `
+
   const sentencesMap = new Map();
   const projectTotalSentences = new Map();
   const projectBatchSize = new Map();
-  
-  sentencesCount.forEach(s => {
-    sentencesMap.set(`${s.projectId}_${s.speakerCode || 'null'}`, s._count._all);
-    const currentTotal = projectTotalSentences.get(s.projectId) || 0;
-    projectTotalSentences.set(s.projectId, currentTotal + s._count._all);
-    
-    // For STATIC projects, the size of one batch (speakerCode group) is the expected total sentences per user
-    if (s.speakerCode && !projectBatchSize.has(s.projectId)) {
-      projectBatchSize.set(s.projectId, s._count._all);
-    }
-  });
-
-  const assignedSentencesCount = await prisma.projectSentence.groupBy({
-    by: ['projectId', 'assignedUserId'],
-    where: { projectId: { in: projectIds }, assignedUserId: { in: userIds, not: null } },
-    _count: { _all: true }
-  });
-  
   const assignedMap = new Map();
-  assignedSentencesCount.forEach(s => {
-    if (s.assignedUserId) {
-      assignedMap.set(`${s.projectId}_${s.assignedUserId}`, s._count._all);
+
+  sentenceCounts.forEach((s: any) => {
+    if (s.kind === "spk") {
+      sentencesMap.set(`${s.project_id}_${s.k || 'null'}`, s.n);
+      const currentTotal = projectTotalSentences.get(s.project_id) || 0;
+      projectTotalSentences.set(s.project_id, currentTotal + s.n);
+
+      // For STATIC projects, the size of one batch (speakerCode group) is the expected total sentences per user
+      if (s.k && !projectBatchSize.has(s.project_id)) {
+        projectBatchSize.set(s.project_id, s.n);
+      }
+    } else if (s.kind === "asg" && s.k) {
+      assignedMap.set(`${s.project_id}_${s.k}`, s.n);
     }
   });
 
