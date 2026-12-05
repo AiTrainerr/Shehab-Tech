@@ -1,7 +1,9 @@
 import { prisma } from "@/lib/prisma"
 import { PublicProjectsClient } from "./PublicProjectsClient"
 
-export const dynamic = 'force-dynamic'
+// Public pages: cache the rendered page for 60s so a visit does not re-run the
+// database queries. Admin edits show up within a minute.
+export const revalidate = 60
 
 export default async function ProjectsPage() {
   // Fetch only OPEN or IN_PROGRESS projects
