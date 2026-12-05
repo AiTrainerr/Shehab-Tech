@@ -1,5 +1,6 @@
 import * as React from "react"
 import { prisma } from "@/lib/prisma"
+import { getAdminContext } from "@/lib/current-user"
 import { AdminSidebar } from "@/components/admin-sidebar"
 import { StaleBuildGuard } from "@/components/stale-build-guard"
 import { cookies } from "next/headers"
@@ -12,10 +13,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const userId = cookieStore.get("userId")?.value
   if (!userId) redirect("/login")
 
-  const currentUser = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { role: true, isApproved: true, canReviewQC: true, canApproveApplications: true, moderatorType: true }
-  })
+  // These two are independent, so they run together instead of one after the other.
+  const [currentUser, pendingVerifications] = await Promise.all([
+    getAdminContext(userId),
+    prisma.user.count({ where: { verificationStatus: "PENDING" } }),
+  ])
 
   if (!currentUser) {
     redirect("/api/auth/logout?reason=deleted")
@@ -29,8 +31,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect("/api/auth/logout?reason=deleted")
   }
 
-  const pendingVerifications = await prisma.user.count({ where: { verificationStatus: "PENDING" } })
-
   return (
     <div className="flex bg-background min-h-screen">
       <AdminSidebar 
@@ -38,7 +38,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         userRole={currentUser.role}
         canReviewQC={currentUser.canReviewQC}
         canApproveApplications={currentUser.canApproveApplications}
-        moderatorType={currentUser.moderatorType}
+        moderatorType={currentUser.moderatorType ?? undefined}
       />
       <div className="flex-1 w-full lg:pl-64 overflow-x-hidden pb-20 lg:pb-0">
         <StaleBuildGuard />

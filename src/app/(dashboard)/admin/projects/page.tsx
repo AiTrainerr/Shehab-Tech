@@ -2,6 +2,7 @@ import * as React from "react"
 import Link from "next/link"
 import { FileText, Plus, Users, Clock, Edit2 } from "lucide-react"
 import { prisma } from "@/lib/prisma"
+import { getAdminContext } from "@/lib/current-user"
 import { AdminProjectsClient } from "./AdminProjectsClient"
 
 import { cookies } from "next/headers"
@@ -14,10 +15,7 @@ export default async function AdminProjectsPage() {
   const userId = cookieStore.get("userId")?.value
   if (!userId) redirect("/login")
 
-  const currentUser = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { role: true, assignedProjects: { select: { id: true } } }
-  })
+  const currentUser = await getAdminContext(userId)
 
   const whereClause = currentUser?.role === "MODERATOR"
     ? { id: { in: currentUser.assignedProjects.length > 0 ? currentUser.assignedProjects.map(p => p.id) : ["none"] } }

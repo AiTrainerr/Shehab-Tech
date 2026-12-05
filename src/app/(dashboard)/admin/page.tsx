@@ -1,6 +1,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
+import { getAdminContext } from "@/lib/current-user"
 import { Users, FileText, Activity, AlertCircle, Plus, BookOpen, Briefcase, DollarSign, MessageSquare, Shield } from "lucide-react"
 import { CopyReferralLink } from "@/components/copy-referral-link"
 
@@ -14,10 +15,8 @@ export default async function AdminDashboard() {
   const userId = cookieStore.get("userId")?.value
   if (!userId) redirect("/login")
 
-  const currentUser = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { role: true, assignedProjects: { select: { id: true } } }
-  })
+  // Same user row the layout already loaded; cache() means this is not a second query.
+  const currentUser = await getAdminContext(userId)
 
   const isModerator = currentUser?.role === "MODERATOR"
   const assignedProjectIds = currentUser?.assignedProjects?.map(p => p.id) || []
