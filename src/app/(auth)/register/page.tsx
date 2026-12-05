@@ -5,6 +5,7 @@ import Link from "next/link"
 import { ArrowRight, UserPlus, Shield, Zap } from "lucide-react"
 import { registerUser } from "@/app/actions/auth"
 import { TurnstileWidget } from "@/components/turnstile-widget"
+import { useBotCheck, BotCheckFields } from "@/components/bot-check"
 import { useRouter, useSearchParams } from "next/navigation"
 
 const countryDialCodes: Record<string, string> = {
@@ -30,6 +31,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = React.useState(false)
   const [verificationChoice, setVerificationChoice] = React.useState<"now" | "later" | null>(null)
   const router = useRouter()
+  const botCheck = useBotCheck()
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -77,12 +79,14 @@ export default function RegisterPage() {
     formData.delete("idCard")
     formData.delete("selfie")
 
+    await botCheck.waitUntilReady()
     const result = await registerUser(formData)
     
     if (result.success) {
       router.push("/member")
     } else {
       setError(result.error || "Something went wrong")
+      if ((result as any).botCheck === "retry") void botCheck.prepare()
       setIsLoading(false)
     }
   }
@@ -135,6 +139,7 @@ export default function RegisterPage() {
           </div>
           
           <form className="space-y-6" onSubmit={handleSubmit}>
+            <BotCheckFields values={botCheck.values} />
             {error && <div className="p-4 bg-red-500/10 border border-red-500/20 text-red-500 rounded-lg text-sm">{error}</div>}
             
             <React.Suspense fallback={null}>

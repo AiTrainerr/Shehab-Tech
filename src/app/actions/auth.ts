@@ -5,6 +5,7 @@ import { createClientServer } from "@/lib/supabase"
 import { revalidatePath } from "next/cache"
 import { cookies, headers } from "next/headers"
 import { checkLoginThrottle, recordLoginFailure, throttleMessage, clientIp, CAPTCHA_REQUIRED_MESSAGE } from "@/lib/login-guard"
+import { verifyBotCheck } from "@/lib/bot-check"
 import { createNotification } from "@/app/actions/notifications"
 
 export async function registerUser(formData: FormData) {
@@ -46,6 +47,21 @@ export async function registerUser(formData: FormData) {
       });
       if (existingPhone) {
         return { success: false, error: "هذا الرقم مسجل مسبقاً. الرجاء استخدام رقم آخر." }
+      }
+    }
+
+    const botCheck = verifyBotCheck({
+      challenge: formData.get("challenge") as string,
+      ts: formData.get("ts") as string,
+      sig: formData.get("sig") as string,
+      solution: formData.get("solution") as string,
+      honeypot: formData.get("botcheck_hp") as string,
+    })
+    if (!botCheck.ok) {
+      return {
+        success: false,
+        error: "التحقق السريع لم يكتمل. جرّب تاني بعد لحظة.\nThe quick check did not complete. Please try again.",
+        botCheck: "retry" as const,
       }
     }
 
@@ -123,6 +139,21 @@ export async function loginUser(formData: FormData) {
 
     if (!email || !password) {
       return { success: false, error: "Email and password are required" }
+    }
+
+    const botCheck = verifyBotCheck({
+      challenge: formData.get("challenge") as string,
+      ts: formData.get("ts") as string,
+      sig: formData.get("sig") as string,
+      solution: formData.get("solution") as string,
+      honeypot: formData.get("botcheck_hp") as string,
+    })
+    if (!botCheck.ok) {
+      return {
+        success: false,
+        error: "التحقق السريع لم يكتمل. جرّب تاني بعد لحظة.\nThe quick check did not complete. Please try again.",
+        botCheck: "retry" as const,
+      }
     }
 
     const headersList = await headers()

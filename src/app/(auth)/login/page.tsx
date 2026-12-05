@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation"
 import { ArrowRight, Mail, Lock, Eye, EyeOff, AlertTriangle, Zap } from "lucide-react"
 import { loginUser } from "@/app/actions/auth"
 import { TurnstileWidget } from "@/components/turnstile-widget"
+import { useBotCheck, BotCheckFields } from "@/components/bot-check"
 import { useRouter } from "next/navigation"
 
 function LoginForm() {
@@ -14,6 +15,7 @@ function LoginForm() {
   const [showPassword, setShowPassword] = React.useState(false)
   const router = useRouter()
   const searchParams = useSearchParams()
+  const botCheck = useBotCheck()
 
   // Show error from URL params (e.g. after forced logout for deleted account)
   React.useEffect(() => {
@@ -28,6 +30,7 @@ function LoginForm() {
     setIsLoading(true)
     setError("")
     
+    await botCheck.waitUntilReady()
     const formData = new FormData(e.currentTarget)
     const result = await loginUser(formData)
     
@@ -39,12 +42,14 @@ function LoginForm() {
       }
     } else {
       setError(result.error || "Login failed")
+      if ((result as any).botCheck === "retry") void botCheck.prepare()
       setIsLoading(false)
     }
   }
 
   return (
     <form className="space-y-6" onSubmit={handleSubmit}>
+      <BotCheckFields values={botCheck.values} />
       {error && (
         <div className="p-4 bg-red-500/10 border border-red-500/30 text-red-500 rounded-xl text-sm flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
