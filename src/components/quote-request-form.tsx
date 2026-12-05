@@ -31,6 +31,38 @@ export function QuoteRequestForm() {
   const [formError, setFormError] = React.useState<string | null>(null)
   const [sending, setSending] = React.useState(false)
   const [sent, setSent] = React.useState(false)
+  const [alreadySent, setAlreadySent] = React.useState(false)
+  // Signed "this page was rendered at" token, used by the server to spot submissions that
+  // arrive faster than a person could fill the form. It is a server signature, not a
+  // client-side timer, so a bot cannot simply wait it out or reset it.
+  const [formToken, setFormToken] = React.useState("")
+  // Honeypot: hidden from people, irresistible to naive bots.
+  const [honeypot, setHoneypot] = React.useState("")
+
+  React.useEffect(() => {
+    let cancelled = false
+    fetch("/api/quote/token", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.token) setFormToken(String(data.token))
+      })
+      .catch(() => {
+        // No token means the server drops the submission as suspicious. Say so instead of
+        // pretending it was sent.
+        if (!cancelled) {
+          setFormError(
+            L(
+              "We could not prepare the form. Please reload the page, or email info@shehab-tech.com.",
+              "تعذّر تجهيز الفورم. حدّث الصفحة، أو ابعت على info@shehab-tech.com."
+            )
+          )
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const set = (field: Field) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setValues(v => ({ ...v, [field]: e.target.value }))
@@ -67,10 +99,13 @@ export function QuoteRequestForm() {
     try {
       const formData = new FormData()
       Object.entries(values).forEach(([k, v]) => formData.append(k, v))
+      formData.append("formToken", formToken)
+      formData.append("website", honeypot)
       const result = await submitQuoteRequest(formData)
 
       if (result.success) {
-        setSent(true)
+        if (result.already) setAlreadySent(true)
+        else setSent(true)
         return
       }
 
@@ -110,6 +145,27 @@ export function QuoteRequestForm() {
       errors[field] ? "border-red-500/60 focus:ring-red-500/30" : "border-border focus:ring-primary/30 focus:border-primary/50"
     }`
 
+  if (alreadySent) {
+    return (
+      <div className="bg-card border border-primary/30 rounded-2xl p-8 text-center space-y-3">
+        <CheckCircle2 className="w-12 h-12 text-primary mx-auto" />
+        <h3 className="text-xl font-black text-foreground">
+          {L("We already have your request today", "وصلنا طلبك النهاردة بالفعل")}
+        </h3>
+        <p className="text-sm text-foreground/70 max-w-md mx-auto">
+          {L(
+            "This device already sent a request in the last 24 hours, so there is no need to send it again. We will reply to the email you gave us.",
+            "الجهاز ده بعت طلب خلال آخر 24 ساعة، فمش محتاج تبعته تاني. هنرد على الإيميل اللي كتبته."
+          )}
+        </p>
+        <p className="text-xs text-foreground/50">
+          {L("Something changed? Email", "حصل تغيير؟ ابعت على")}{" "}
+          <a href="mailto:info@shehab-tech.com" className="text-primary font-bold hover:underline">info@shehab-tech.com</a>
+        </p>
+      </div>
+    )
+  }
+
   if (sent) {
     return (
       <div className="bg-card border border-emerald-500/30 rounded-2xl p-8 text-center space-y-3">
@@ -131,6 +187,20 @@ export function QuoteRequestForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="bg-card border border-border rounded-2xl p-6 sm:p-8 space-y-4 text-start">
+      {/* Honeypot: off-screen, not announced, never focusable. Only a bot fills it. */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", top: "auto", width: 1, height: 1, overflow: "hidden" }}>
+        <label htmlFor="quote-website">Website</label>
+        <input
+          id="quote-website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+        />
+      </div>
+
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <label htmlFor="quote-company" className="text-xs font-bold text-foreground/70">{L("Company name", "اسم الشركة")} *</label>
