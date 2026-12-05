@@ -71,6 +71,8 @@ export function AdminApplicationsClient({ applications }: { applications: Applic
   const [projectFilter, setProjectFilter] = React.useState<string[]>([])
   const [downloadStatusFilter, setDownloadStatusFilter] = React.useState<string[]>([])
   const [searchTerm, setSearchTerm] = React.useState<string>("")
+  const [page, setPage] = React.useState(1)
+  const PAGE_SIZE = 50
   const [loading, setLoading] = React.useState<string | null>(null)
   const [bulkLoading, setBulkLoading] = React.useState<boolean>(false)
   const [selectedAppIds, setSelectedAppIds] = React.useState<Set<string>>(new Set())
@@ -300,6 +302,13 @@ export function AdminApplicationsClient({ applications }: { applications: Applic
     
     return true;
   })
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const currentPage = Math.min(page, pageCount)
+  const paged = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+
+  // Any change to the filters starts again from the first page.
+  React.useEffect(() => { setPage(1) }, [searchTerm, statusFilter, projectFilter, downloadStatusFilter])
 
   const handleDownloadAll = async () => {
     const toDownload = filtered.filter(app => selectedAppIds.has(app.id));
@@ -738,7 +747,7 @@ export function AdminApplicationsClient({ applications }: { applications: Applic
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filtered.map((app) => (
+        {paged.map((app) => (
           <div key={app.id} className="glass p-6 rounded-2xl border border-border hover:border-primary/30 transition-colors flex flex-col h-full relative">
             
             {/* Action Overlay */}
@@ -999,6 +1008,26 @@ export function AdminApplicationsClient({ applications }: { applications: Applic
             </div>
           </div>
         ))}
+        {pageCount > 1 && (
+          <div className="col-span-full flex flex-wrap items-center justify-between gap-3 bg-card border border-border rounded-2xl px-4 py-3">
+            <span className="text-sm font-semibold text-foreground/60">
+              Showing {(currentPage - 1) * PAGE_SIZE + 1}-{Math.min(currentPage * PAGE_SIZE, filtered.length)} of {filtered.length}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setPage(Math.max(1, currentPage - 1))}
+                disabled={currentPage === 1}
+                className="px-3 py-1.5 rounded-lg border border-border font-bold text-sm hover:bg-foreground/5 disabled:opacity-40"
+              >Previous</button>
+              <span className="text-sm font-bold">Page {currentPage} of {pageCount}</span>
+              <button
+                onClick={() => setPage(Math.min(pageCount, currentPage + 1))}
+                disabled={currentPage === pageCount}
+                className="px-3 py-1.5 rounded-lg border border-border font-bold text-sm hover:bg-foreground/5 disabled:opacity-40"
+              >Next</button>
+            </div>
+          </div>
+        )}
         {filtered.length === 0 && (
           <div className="col-span-full py-12 text-center text-foreground/50 bg-card rounded-2xl border border-border border-dashed">
             <User className="w-12 h-12 mx-auto mb-3 opacity-20" />
