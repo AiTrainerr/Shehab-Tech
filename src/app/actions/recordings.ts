@@ -715,22 +715,40 @@ export async function getApplicationFileNames(applicationIds: string[]) {
         project: { select: { customFileNaming: true, zipNamingRule: true, namingRule: true, audioFormat: true } }
       }
     })
+    if (apps.length === 0) return { success: true as const, rows: [] as any[] }
+
+    // One query for every recording of these people in these projects, instead of
+    // one query per application (that loop made the Excel export take minutes).
+    const userIds = Array.from(new Set(apps.map(a => a.userId)))
+    const projectIds = Array.from(new Set(apps.map(a => a.projectId)))
+    const recs = await prisma.voiceRecording.findMany({
+      where: { userId: { in: userIds }, sentence: { projectId: { in: projectIds } } },
+      select: {
+        userId: true,
+        status: true,
+        sentence: { select: { order: true, audioId: true, text: true, projectId: true } }
+      },
+    })
+    const byPerson = new Map<string, typeof recs>()
+    for (const r of recs) {
+      const key = `${r.userId}_${r.sentence.projectId}`
+      const list = byPerson.get(key)
+      if (list) list.push(r)
+      else byPerson.set(key, [r])
+    }
+
     const rows: { applicationId: string; speakerCode: string; folder: string; files: { name: string; order: number; status: string }[] }[] = []
     for (const app of apps) {
-      const recs = await prisma.voiceRecording.findMany({
-        where: { userId: app.userId, sentence: { projectId: app.projectId } },
-        select: { status: true, sentence: { select: { order: true, audioId: true, text: true } } },
-      })
-      recs.sort((a, b) => a.sentence.order - b.sentence.order)
+      const list = (byPerson.get(`${app.userId}_${app.projectId}`) || []).slice()
+      list.sort((a, b) => a.sentence.order - b.sentence.order)
       const built = buildPersonNames(
         app.project,
         { speakerCode: app.speakerCode, firstName: app.user.firstName, lastName: app.user.lastName, gender: app.user.gender, age: app.user.age },
-        recs.map(r => r.sentence)
+        list.map(r => r.sentence)
       )
       const code = app.speakerCode && app.speakerCode !== "G_PENDING" ? app.speakerCode : ""
-      const folder = built.folder
-      const files = recs.map((r, i) => ({ name: built.files[i], order: r.sentence.order, status: String(r.status) }))
-      rows.push({ applicationId: app.id, speakerCode: code, folder, files })
+      const files = list.map((r, i) => ({ name: built.files[i], order: r.sentence.order, status: String(r.status) }))
+      rows.push({ applicationId: app.id, speakerCode: code, folder: built.folder, files })
     }
     return { success: true as const, rows }
   } catch (e: any) {
