@@ -15,13 +15,13 @@ type Notification = {
 
 import { ensurePushSubscription } from "@/components/push-notification-manager"
 
-// A soft two-note chime: gentler than the old double beep, with a slow attack so it
-// does not startle. Muting it is remembered on this device.
+// Muting the notification sound is remembered on this device.
 function soundMuted() {
   try { return localStorage.getItem("notif-sound-muted") === "true" } catch { return false }
 }
 
-function playNotificationSound() {
+// Only used if the sound file cannot play: a soft two-note chime.
+function playFallbackChime() {
   if (soundMuted()) return
   try {
     const ctx = new (window.AudioContext || (window as any).webkitAudioContext)()
@@ -54,6 +54,30 @@ function playNotificationSound() {
     setTimeout(() => { try { ctx.close() } catch {} }, 900)
   } catch (e) {
     // Audio not supported
+  }
+}
+
+// The chosen notification sound: "Marimba Bloop 1" by floraphonic, Pixabay Content
+// License. Kept as a small file in /public/sounds/notification.mp3.
+const SOUND_SRC = "/sounds/notification.mp3"
+let soundEl: HTMLAudioElement | null = null
+
+function playNotificationSound() {
+  if (soundMuted()) return
+  try {
+    if (!soundEl) {
+      soundEl = new Audio(SOUND_SRC)
+      soundEl.preload = "auto"
+      soundEl.volume = 0.6
+    }
+    soundEl.currentTime = 0
+    const played = soundEl.play()
+    if (played && typeof played.catch === "function") {
+      // A browser that blocks playback should still make some sound.
+      played.catch(() => playFallbackChime())
+    }
+  } catch {
+    playFallbackChime()
   }
 }
 
