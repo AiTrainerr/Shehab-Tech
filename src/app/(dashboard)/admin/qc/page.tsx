@@ -9,7 +9,11 @@ import { redirect } from "next/navigation"
 
 export const dynamic = 'force-dynamic'
 
-export default async function AdminQcPage() {
+const PAGE_SIZE = 20
+
+export default async function AdminQcPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const sp = await searchParams
+  const pageNum = Math.max(1, parseInt(sp?.page || "1", 10) || 1)
   const cookieStore = await cookies()
   const userId = cookieStore.get("userId")?.value
   if (!userId) redirect("/login")
@@ -51,7 +55,8 @@ export default async function AdminQcPage() {
       }
     },
     orderBy: { createdAt: "asc" },
-    take: 50
+    take: PAGE_SIZE,
+    skip: (pageNum - 1) * PAGE_SIZE
   })
   const totalPending = await prisma.voiceRecording.count({ where: whereClause })
 
@@ -66,8 +71,25 @@ export default async function AdminQcPage() {
           <p className="text-foreground/70">Verify recorded sentence audio criteria, review constraints, and manage freelancer submissions.</p>
         </div>
 
-        {totalPending > pendingRecordings.length && (
-          <p className="mb-4 text-sm font-semibold text-foreground/60">Showing the oldest {pendingRecordings.length} of {totalPending} pending recordings. Review them and reload to load the next batch.</p>
+        {totalPending > PAGE_SIZE && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 bg-card border border-border rounded-2xl px-4 py-3">
+            <span className="text-sm font-semibold text-foreground/60">
+              Showing {(pageNum - 1) * PAGE_SIZE + 1}-{Math.min(pageNum * PAGE_SIZE, totalPending)} of {totalPending} pending recordings
+            </span>
+            <div className="flex items-center gap-2">
+              {pageNum > 1 ? (
+                <Link href={`/admin/qc?page=${pageNum - 1}`} className="px-3 py-1.5 rounded-lg border border-border font-bold text-sm hover:bg-foreground/5">Previous</Link>
+              ) : (
+                <span className="px-3 py-1.5 rounded-lg border border-border font-bold text-sm opacity-40">Previous</span>
+              )}
+              <span className="text-sm font-bold">Page {pageNum} of {Math.max(1, Math.ceil(totalPending / PAGE_SIZE))}</span>
+              {pageNum * PAGE_SIZE < totalPending ? (
+                <Link href={`/admin/qc?page=${pageNum + 1}`} className="px-3 py-1.5 rounded-lg border border-border font-bold text-sm hover:bg-foreground/5">Next</Link>
+              ) : (
+                <span className="px-3 py-1.5 rounded-lg border border-border font-bold text-sm opacity-40">Next</span>
+              )}
+            </div>
+          </div>
         )}
         <QcReviewPanel initialRecordings={pendingRecordings} />
       </div>
