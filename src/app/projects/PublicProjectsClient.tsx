@@ -265,27 +265,27 @@ export function PublicProjectsClient({ initialProjects }: Props) {
                       <div className="flex flex-wrap gap-4 sm:gap-6 text-sm font-medium text-foreground/60 min-w-0">
                         {p.languages.length > 0 && (
                           <div className="flex items-center gap-1.5">
-                            <Globe2 className="w-4 h-4 text-primary" /> {p.languages.map(l => l.language).join(", ")}
+                            <Globe2 className="w-4 h-4" strokeWidth={1.5} /> {p.languages.map(l => l.language).join(", ")}
                           </div>
                         )}
                         <div className="flex items-center gap-1.5">
-                          <MapPin className="w-4 h-4 text-orange-400" /> {countryLabel}
+                          <MapPin className="w-4 h-4" strokeWidth={1.5} /> {countryLabel}
                         </div>
                         <div className="flex flex-col gap-1">
                           <div className="flex items-center gap-1.5">
-                            <Users className="w-4 h-4 text-purple-400" /> {p.applicationsCount} Total Applied
+                            <Users className="w-4 h-4" strokeWidth={1.5} /> {p.applicationsCount} Total Applied
                           </div>
                           {(p.targetMales > 0 || p.targetFemales > 0) && (
                             <div className="flex items-center gap-3 text-xs mt-1 border-l-2 border-border pl-2">
                               {p.targetMales > 0 && (
                                 <div className="flex items-center gap-1">
-                                  <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+                                  <span className="w-2 h-2 rounded-full bg-foreground"></span>
                                   <span>Males: {p.currentMales} / {p.targetMales} ({Math.max(0, p.targetMales - p.currentMales)} left)</span>
                                 </div>
                               )}
                               {p.targetFemales > 0 && (
                                 <div className="flex items-center gap-1">
-                                  <span className="w-2 h-2 rounded-full bg-pink-500"></span>
+                                  <span className="w-2 h-2 rounded-full bg-muted-foreground"></span>
                                   <span>Females: {p.currentFemales} / {p.targetFemales} ({Math.max(0, p.targetFemales - p.currentFemales)} left)</span>
                                 </div>
                               )}
@@ -294,7 +294,7 @@ export function PublicProjectsClient({ initialProjects }: Props) {
                         </div>
                         {p.recordingDuration && (
                           <div className="flex items-center gap-1.5 mt-auto">
-                            <Briefcase className="w-4 h-4 text-teal-400" /> {p.recordingDuration} {p.durationUnit === "HOUR" ? "Hours" : "Sentences"}
+                            <Briefcase className="w-4 h-4" strokeWidth={1.5} /> {p.recordingDuration} {p.durationUnit === "HOUR" ? "Hours" : "Sentences"}
                           </div>
                         )}
                       </div>

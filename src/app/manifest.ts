@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Shehab Tech Platform for Freelancers',
     start_url: '/',
     display: 'standalone',
-    background_color: '#ffffff',
-    theme_color: '#0ea5e9',
+    background_color: '#f7f6f3',
+    theme_color: '#c2571a',
     icons: [
       {
         src: '/favicon.ico',

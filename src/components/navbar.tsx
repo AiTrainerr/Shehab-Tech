@@ -21,7 +21,7 @@ function NavLink({ href, children, onClick }: { href: string; children: React.Re
       onClick={onClick}
       className={`min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-md text-sm font-semibold transition-all ${
         isActive
-          ? 'text-primary bg-primary/10'
+          ? 'text-foreground bg-muted'
           : 'text-foreground/75 hover:text-foreground hover:bg-muted'
       }`}
     >
@@ -129,10 +129,10 @@ export function Navbar({ user }: { user?: any }) {
 
                 <Link 
                   href="/member/profile" 
-                  className="min-h-[44px] relative flex items-center p-0.5 rounded-full border-2 border-transparent hover:border-primary/40 transition-all" 
+                  className="min-h-[44px] relative flex items-center p-0.5 rounded-full border-2 border-transparent hover:border-border transition-all" 
                   title={dict.common.dashboard}
                 >
-                  <div className="w-8 h-8 rounded-full bg-primary/10 overflow-hidden flex items-center justify-center border border-primary/20">
+                  <div className="w-8 h-8 rounded-full bg-muted overflow-hidden flex items-center justify-center border border-border">
                     {user?.avatarUrl ? <img src={user.avatarUrl} alt="Avatar" className="w-full h-full object-cover" /> : <User className="w-4 h-4 text-primary" />}
                   </div>
                   {user?.verificationStatus === "VERIFIED" && (
@@ -208,7 +208,7 @@ export function Navbar({ user }: { user?: any }) {
             ) : (
               <>
                 <div className="flex items-center gap-3 px-3 py-2 mb-2 border-b border-border pb-3">
-                  <div className="w-9 h-9 rounded-full bg-primary/10 overflow-hidden flex items-center justify-center border border-primary/20 shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-muted overflow-hidden flex items-center justify-center border border-border shrink-0">
                     {user?.avatarUrl ? <img src={user.avatarUrl} alt="Avatar" className="w-full h-full object-cover" /> : <User className="w-4 h-4 text-primary" />}
                   </div>
                   <div className="min-w-0">

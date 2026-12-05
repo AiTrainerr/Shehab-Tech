@@ -16,7 +16,7 @@ import { createClientServer } from "@/lib/supabase";
 import { prisma } from "@/lib/prisma";
 
 export const viewport: Viewport = {
-  themeColor: "#0b5d57",
+  themeColor: "#c2571a",
   width: "device-width",
   initialScale: 1,
 };
@@ -125,7 +125,7 @@ export default async function RootLayout({
           <LanguageProvider initialLocale={locale}>
             <Suspense fallback={null}>
               <NextTopLoader
-                color="#0b5d57"
+                color="#c2571a"
                 initialPosition={0.08}
                 crawlSpeed={200}
                 height={3}

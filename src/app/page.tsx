@@ -165,10 +165,10 @@ export default function Home() {
 
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
                 <a href="mailto:info@shehab-tech.com" className="inline-flex items-center gap-2 hover:text-primary-text">
-                  <Mail className="w-4 h-4" /> info@shehab-tech.com
+                  <Mail className="w-4 h-4" strokeWidth={1.5} /> info@shehab-tech.com
                 </a>
                 <a href="https://wa.me/201026744042" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-primary-text">
-                  <Phone className="w-4 h-4" /> <span dir="ltr">+20 1026 744 042</span>
+                  <Phone className="w-4 h-4" strokeWidth={1.5} /> <span dir="ltr">+20 1026 744 042</span>
                 </a>
               </div>
             </div>
@@ -245,6 +245,9 @@ export default function Home() {
       <section className="border-b border-border bg-card">
         <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 py-16">
           <h2 className="text-2xl sm:text-3xl text-foreground">{L("Languages we cover", "اللغات التي نغطيها")}</h2>
+          <p className="mt-3 font-medium text-foreground">
+            {L("12,500 voice talents, on the platform and on external projects", "12,500 متسجل صوت، على المنصة وفي مشاريع خارجية")}
+          </p>
           <p className="mt-3 max-w-2xl text-muted-foreground">
             {L(
               "If your language is not on this list, ask: we will tell you plainly whether we can staff it.",
@@ -354,10 +357,10 @@ export default function Home() {
               </p>
               <div className="mt-6 flex flex-col sm:flex-row gap-3">
                 <a href="https://wa.me/201026744042" target="_blank" rel="noopener noreferrer" className="btn-primary">
-                  <Phone className="w-4 h-4" /> {L("Message on WhatsApp", "راسل على واتساب")}
+                  <Phone className="w-4 h-4" strokeWidth={1.5} /> {L("Message on WhatsApp", "راسل على واتساب")}
                 </a>
                 <a href="mailto:info@shehab-tech.com" className="btn-secondary">
-                  <Mail className="w-4 h-4" /> {L("Send an email", "أرسل إيميل")}
+                  <Mail className="w-4 h-4" strokeWidth={1.5} /> {L("Send an email", "أرسل إيميل")}
                 </a>
               </div>
             </div>
@@ -382,7 +385,7 @@ export default function Home() {
                       className="inline-flex items-center gap-1.5 font-medium text-primary-text hover:underline"
                       dir="ltr"
                     >
-                      <Globe2 className="w-4 h-4" /> abdallah-shehab
+                      <Globe2 className="w-4 h-4" strokeWidth={1.5} /> abdallah-shehab
                     </a>
                   </dd>
                 </div>
@@ -397,7 +400,7 @@ export default function Home() {
                   {L("Looking for work as a speaker?", "تبحث عن عمل كمتحدث؟")}
                 </p>
                 <Link href="/register" className="mt-3 inline-flex items-center gap-1.5 font-medium text-primary-text hover:underline">
-                  {L("Register as a language expert", "سجل كخبير لغة")} <ArrowRight className="w-4 h-4" />
+                  {L("Register as a language expert", "سجل كخبير لغة")} <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
                 </Link>
               </div>
             </div>

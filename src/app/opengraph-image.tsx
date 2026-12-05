@@ -15,15 +15,15 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "center",
           padding: 80,
-          background: "linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)",
-          color: "white",
+          background: "#f7f6f3",
+          color: "#111417",
         }}
       >
-        <div style={{ fontSize: 40, letterSpacing: 8, opacity: 0.85 }}>SHEHAB TECH</div>
-        <div style={{ fontSize: 84, fontWeight: 800, marginTop: 24, lineHeight: 1.05 }}>
+        <div style={{ fontSize: 40, letterSpacing: 8, color: "#c2571a" }}>SHEHAB TECH</div>
+        <div style={{ fontSize: 84, fontWeight: 700, marginTop: 24, lineHeight: 1.05 }}>
           Data Collection & AI Solutions
         </div>
-        <div style={{ fontSize: 36, marginTop: 28, opacity: 0.9 }}>
+        <div style={{ fontSize: 36, marginTop: 28, color: "#5c6063" }}>
           Multilingual audio, transcription and annotation for AI teams
         </div>
       </div>

@@ -45,24 +45,24 @@
 }
 
 /*
-  Palette: one brand colour (deep teal) for the primary action and links only.
+  Palette: one accent colour (burnt orange) for the primary action and links only.
   Everything else is a warm neutral grey. No gradients, no glows, one small radius.
 */
 :root {
-  --background: #f7f7f5;
-  --foreground: #1a1c1b;
+  --background: #f7f6f3;
+  --foreground: #111417;
   --card: #ffffff;
-  --card-foreground: #1a1c1b;
-  --muted: #efefec;
-  --muted-foreground: #5b615e;
-  --border: #e2e2dd;
+  --card-foreground: #111417;
+  --muted: #efefee;
+  --muted-foreground: #5c6063;
+  --border: #e0e0e0;
 
-  --primary: #0b5d57;
-  --primary-hover: #094a45;
+  --primary: #c2571a;
+  --primary-hover: #a84a14;
   --primary-foreground: #ffffff;
-  --primary-text: #0b5d57;
+  --primary-text: #b04d14;
 
-  --secondary: #1a1c1b;
+  --secondary: #111417;
   --secondary-foreground: #ffffff;
 
   --success: #146c43;
@@ -77,28 +77,28 @@
   --destructive-foreground: #ffffff;
   --destructive-subtle: #f8eeee;
 
-  --accent: #0b5d57;
+  --accent: #c2571a;
   --accent-foreground: #ffffff;
 
   --radius: 6px;
 }
 
 .dark {
-  --background: #0d0f0e;
-  --foreground: #eceae5;
-  --card: #141716;
-  --card-foreground: #eceae5;
-  --muted: #1b1f1e;
-  --muted-foreground: #9aa5a1;
-  --border: #262b29;
+  --background: #111417;
+  --foreground: #f1f0ed;
+  --card: #181c1f;
+  --card-foreground: #f1f0ed;
+  --muted: #1f2427;
+  --muted-foreground: #9da3a7;
+  --border: #2b3033;
 
-  --primary: #0f6f68;
-  --primary-hover: #138079;
+  --primary: #c2571a;
+  --primary-hover: #d4651f;
   --primary-foreground: #ffffff;
-  --primary-text: #7fc4bd;
+  --primary-text: #e8955c;
 
-  --secondary: #eceae5;
-  --secondary-foreground: #0d0f0e;
+  --secondary: #f1f0ed;
+  --secondary-foreground: #111417;
 
   --success: #1f8a58;
   --success-foreground: #ffffff;
@@ -112,8 +112,8 @@
   --destructive-foreground: #ffffff;
   --destructive-subtle: rgba(194, 59, 59, 0.12);
 
-  --accent: #7fc4bd;
-  --accent-foreground: #0d0f0e;
+  --accent: #e8955c;
+  --accent-foreground: #111417;
 }
 
 html {
