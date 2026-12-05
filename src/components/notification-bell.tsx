@@ -13,27 +13,45 @@ type Notification = {
   createdAt: string
 }
 
-// Generate a short notification beep using Web Audio API
+import { ensurePushSubscription } from "@/components/push-notification-manager"
+
+// A soft two-note chime: gentler than the old double beep, with a slow attack so it
+// does not startle. Muting it is remembered on this device.
+function soundMuted() {
+  try { return localStorage.getItem("notif-sound-muted") === "true" } catch { return false }
+}
+
 function playNotificationSound() {
+  if (soundMuted()) return
   try {
     const ctx = new (window.AudioContext || (window as any).webkitAudioContext)()
-    
-    const playTone = (freq: number, start: number, duration: number, gain: number) => {
+
+    const master = ctx.createGain()
+    master.gain.value = 0.12
+    const filter = ctx.createBiquadFilter()
+    filter.type = "lowpass"
+    filter.frequency.value = 3200
+    master.connect(filter)
+    filter.connect(ctx.destination)
+
+    const playTone = (freq: number, start: number, duration: number) => {
       const osc = ctx.createOscillator()
       const gainNode = ctx.createGain()
-      osc.connect(gainNode)
-      gainNode.connect(ctx.destination)
+      osc.type = "triangle"
       osc.frequency.value = freq
-      osc.type = "sine"
-      gainNode.gain.setValueAtTime(0, ctx.currentTime + start)
-      gainNode.gain.linearRampToValueAtTime(gain, ctx.currentTime + start + 0.01)
-      gainNode.gain.linearRampToValueAtTime(0, ctx.currentTime + start + duration)
-      osc.start(ctx.currentTime + start)
-      osc.stop(ctx.currentTime + start + duration + 0.05)
+      osc.connect(gainNode)
+      gainNode.connect(master)
+      const t = ctx.currentTime + start
+      gainNode.gain.setValueAtTime(0, t)
+      gainNode.gain.linearRampToValueAtTime(1, t + 0.02)
+      gainNode.gain.exponentialRampToValueAtTime(0.001, t + duration)
+      osc.start(t)
+      osc.stop(t + duration + 0.05)
     }
-    
-    playTone(1046, 0,    0.1, 0.3)
-    playTone(1046, 0.2,  0.1, 0.3)
+
+    playTone(1318.5, 0, 0.28)
+    playTone(987.8, 0.14, 0.34)
+    setTimeout(() => { try { ctx.close() } catch {} }, 900)
   } catch (e) {
     // Audio not supported
   }
@@ -108,14 +126,21 @@ export function NotificationBell({ userId }: { userId: string }) {
     }
   }, [userId])
 
-  // Request browser Notification permission on mount
+  // Ask for permission from a real tap, never on page load: browsers ignore or
+  // penalise a prompt that appears without one.
+  const [pushPermission, setPushPermission] = React.useState<string>("granted")
   React.useEffect(() => {
     if (typeof window !== "undefined" && "Notification" in window) {
-      if (window.Notification.permission === "default") {
-        window.Notification.requestPermission()
-      }
+      setPushPermission(Notification.permission)
     }
   }, [])
+
+  const enablePhoneNotifications = async () => {
+    if (typeof window === "undefined" || !("Notification" in window)) return
+    const perm = await Notification.requestPermission()
+    setPushPermission(perm)
+    if (perm === "granted") await ensurePushSubscription()
+  }
 
   // ⚡ API OPTIMIZATION: Smart polling (35s interval, pauses when tab is hidden, immediate refresh on tab focus)
   React.useEffect(() => {
@@ -223,6 +248,17 @@ export function NotificationBell({ userId }: { userId: string }) {
                 </button>
               </div>
             </div>
+
+            {/* Turn-on row: the only place permission is requested, from a real tap */}
+            {pushPermission !== "granted" && (
+              <button
+                onClick={enablePhoneNotifications}
+                className="flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-primary bg-primary/5 border-b border-border hover:bg-primary/10 transition-colors shrink-0"
+              >
+                <BellRing className="w-3.5 h-3.5" />
+                Turn on phone notifications
+              </button>
+            )}
 
             {/* List */}
             <ul className="overflow-y-auto divide-y divide-border flex-1">

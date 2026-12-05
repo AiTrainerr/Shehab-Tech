@@ -53,7 +53,23 @@ export async function deleteNotification(notifId: string) {
   }
 }
 
+import { after } from "next/server"
 import { sendPushNotification } from "@/app/actions/push"
+
+// Sends the push after the response goes out. Awaiting it would slow every request
+// down; firing it without awaiting lets the serverless function be frozen before the
+// push leaves the server, which drops notifications without any error.
+function pushInBackground(userId: string, title: string, content: string, link?: string) {
+  const send = () =>
+    sendPushNotification(userId, title, content, link).catch(err => {
+      console.error("Push notification failed silently:", err)
+    })
+  try {
+    after(send)
+  } catch {
+    void send()
+  }
+}
 
 export async function createNotification(userId: string, title: string, content: string, link?: string) {
   try {
@@ -61,10 +77,7 @@ export async function createNotification(userId: string, title: string, content:
       data: { userId, title, content, link: link || null }
     })
     
-    // Asynchronously send push notification (fire and forget)
-    sendPushNotification(userId, title, content, link).catch(err => {
-      console.error("Push notification failed silently:", err)
-    })
+    pushInBackground(userId, title, content, link)
   } catch (e) {
     console.error("Failed to create notification:", e)
   }
@@ -83,12 +96,8 @@ export async function createManyNotifications(
       }))
     })
 
-    // Asynchronously send push notifications (fire and forget)
-    Promise.allSettled(
-      notifications.map(n => sendPushNotification(n.userId, n.title, n.content, n.link))
-    ).catch(err => {
-      console.error("Bulk push notification failed silently:", err)
-    })
+    // Send the pushes after the response; the rows are already saved.
+    notifications.forEach(n => pushInBackground(n.userId, n.title, n.content, n.link))
   } catch (e) {
     console.error("Failed to create many notifications:", e)
   }
