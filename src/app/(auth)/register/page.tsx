@@ -88,10 +88,8 @@ export default function RegisterPage() {
   }
 
   return (
-    <div dir="ltr" className="min-h-screen pt-20 flex items-center justify-center p-4 relative overflow-hidden">
+    <div dir="ltr" className="min-h-screen pt-24 pb-12 flex items-center justify-center p-4">
       {/* Background decorations */}
-      <div className="absolute top-1/4 left-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-3xl -z-10" />
-      <div className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-blue-500/10 rounded-full blur-3xl -z-10" />
 
       <div className="max-w-4xl w-full grid md:grid-cols-5 bg-card border border-border overflow-hidden">
         

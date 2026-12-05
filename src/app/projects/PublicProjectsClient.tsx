@@ -110,7 +110,7 @@ export function PublicProjectsClient({ initialProjects }: Props) {
   const paginated = sorted.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
 
   return (
-    <div className="min-h-screen pt-20 pb-24 text-foreground bg-background">
+    <div dir="ltr" className="min-h-screen pt-20 pb-24 text-foreground bg-background">
       {/* Header & Search */}
       <div className="bg-card border-b border-border py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -121,13 +121,13 @@ export function PublicProjectsClient({ initialProjects }: Props) {
           
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1 relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40" />
+              <Search className="absolute start-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40" />
               <input 
                 type="text" 
                 placeholder="Search projects by keyword, skill, or language..." 
                 value={searchTerm}
                 onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-                className="w-full pl-12 pr-4 py-4 rounded-md bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                className="w-full ps-12 pe-4 py-4 rounded-md bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
               />
             </div>
             {searchTerm && (
@@ -255,10 +255,10 @@ export function PublicProjectsClient({ initialProjects }: Props) {
                         )}
                       </div>
                       
-                      <h2 className="text-2xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors break-words">
+                      <h2 dir="auto" className="text-2xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors break-words">
                         {p.title}
                       </h2>
-                      <p className="text-foreground/70 text-sm mb-6 leading-relaxed max-w-3xl line-clamp-2 break-words">
+                      <p dir="auto" className="text-foreground/70 text-sm mb-6 leading-relaxed max-w-3xl line-clamp-2 break-words">
                         {p.description}
                       </p>
                       
