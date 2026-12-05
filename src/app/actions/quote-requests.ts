@@ -1,6 +1,7 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
+import { ensureQuoteRequestTable } from "@/lib/ensure-quote-table"
 
 // Public "Request a Quote" form. There is no rate limiting here on purpose: a real
 // person must never be blocked from asking for a quote.
@@ -46,6 +47,9 @@ export async function submitQuoteRequest(formData: FormData): Promise<QuoteResul
   }
 
   try {
+    // The table is created on first use: this repo has no migration history, so the deploy
+    // does not touch the database. Both statements are idempotent.
+    await ensureQuoteRequestTable()
     await prisma.quoteRequest.create({
       data: {
         company,

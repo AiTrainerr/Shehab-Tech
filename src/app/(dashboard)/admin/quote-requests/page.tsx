@@ -1,5 +1,6 @@
 import * as React from "react"
 import { prisma } from "@/lib/prisma"
+import { ensureQuoteRequestTable } from "@/lib/ensure-quote-table"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { Inbox, Mail, Calendar, Building2, Globe2, Layers } from "lucide-react"
@@ -22,9 +23,11 @@ export default async function AdminQuoteRequestsPage() {
   let requests: any[] = []
   let tableMissing = false
   try {
+    // Creates the table on first use (idempotent), so the list works even before anyone
+    // has submitted the public form.
+    await ensureQuoteRequestTable()
     requests = await prisma.quoteRequest.findMany({ orderBy: { createdAt: "desc" }, take: 200 })
   } catch (e: any) {
-    // The table is created by prisma/manual-migrations/2026-12-05_quote_requests.sql.
     tableMissing = true
     console.error("quote requests query failed:", e?.message || e)
   }
@@ -41,9 +44,8 @@ export default async function AdminQuoteRequestsPage() {
 
       {tableMissing && (
         <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-sm text-foreground/80">
-          The quote request table does not exist yet. Run{" "}
-          <code className="font-mono text-xs bg-background px-1.5 py-0.5 rounded">prisma/manual-migrations/2026-12-05_quote_requests.sql</code>{" "}
-          on the database, then reload this page.
+          The quote request table could not be created or read. Check the database connection and that the
+          application role is allowed to create tables, then reload this page.
         </div>
       )}
 
