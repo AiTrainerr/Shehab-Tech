@@ -417,5 +417,11 @@ model QuoteRequest {
   status    String   @default("NEW")
   createdAt DateTime @default(now())
 
+  // Abuse protection. The IP is stored only as an HMAC hash, never raw.
+  ipHash     String?
+  flagged    Boolean  @default(false)
+  flagReason String?
+
   @@index([createdAt])
+  @@index([ipHash, createdAt])
 }
