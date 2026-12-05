@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react"
 import { getStorageStats } from "@/app/actions/storage"
 import { getAuditLogs } from "@/app/actions/audit"
 import { StorageLogsPanel } from "@/components/storage-logs-panel"
+import { DriveConnectionPanel } from "@/components/drive-connection-panel"
 import { getSystemSetting } from "@/app/actions/settings"
 
 export const dynamic = 'force-dynamic'
@@ -24,6 +25,10 @@ export default async function AdminStoragePage() {
           <p className="text-foreground/70">
             Monitor storage limits, execute file retention cleanups, and track operations.
           </p>
+        </div>
+
+        <div className="mb-6">
+          <DriveConnectionPanel />
         </div>
 
         <StorageLogsPanel initialStats={stats} initialLogs={logs} initialAccountsJson={initialAccountsJson} />
