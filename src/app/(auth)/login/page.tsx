@@ -30,8 +30,10 @@ function LoginForm() {
     setIsLoading(true)
     setError("")
     
+    // Read the form before any await: React clears e.currentTarget once the handler yields.
+    const form = e.currentTarget as HTMLFormElement
     await botCheck.waitUntilReady()
-    const formData = new FormData(e.currentTarget)
+    const formData = new FormData(form)
     const result = await loginUser(formData)
     
     if (result.success) {
