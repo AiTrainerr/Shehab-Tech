@@ -24,7 +24,9 @@ export function AdminSidebar({
 
   const isModerator = userRole === "MODERATOR"
   const isQA = isModerator && moderatorType === "QA"
-  const showApplications = (!isModerator || canApproveApplications) && !isQA
+  // Reviewers reach recording review through Applications, so anyone who can approve
+  // applications or review recordings sees it.
+  const showApplications = !isModerator || canApproveApplications || canReviewQC
   const showQC = !isModerator || canReviewQC // QA inherently has canReviewQC = true
 
   const navItems = [
@@ -32,7 +34,6 @@ export function AdminSidebar({
     ...(!isModerator ? [{ name: "Users", href: "/admin/users", icon: Users }] : []),
     ...(!isModerator ? [{ name: "Projects", href: "/admin/projects", icon: FolderOpen }] : []),
     ...(showApplications ? [{ name: "Applications", href: "/admin/applications", icon: FileText }] : []),
-    ...(showQC ? [{ name: "Audio QC Panel", href: "/admin/qc", icon: ShieldCheck }] : []),
     ...(showQC ? [{ name: "Transcription QA", href: "/admin/transcription", icon: Headphones }] : []),
     ...(!isQA ? [{ name: "Comments", href: "/admin/comments", icon: MessageSquare }] : []),
     { name: "My Profile", href: "/member/profile", icon: BookOpen },

@@ -15,10 +15,12 @@ export default async function AdminApplicationsPage() {
 
   const currentUser = await prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, role: true, assignedProjects: { select: { id: true } }, canApproveApplications: true, moderatorType: true }
+    select: { id: true, role: true, assignedProjects: { select: { id: true } }, canApproveApplications: true, canReviewQC: true, moderatorType: true }
   })
 
-  if (currentUser?.role === "MODERATOR" && !currentUser.canApproveApplications) {
+  // Reviewers who cannot approve applications still need this list to reach the
+  // per-application review screen.
+  if (currentUser?.role === "MODERATOR" && !currentUser.canApproveApplications && !currentUser.canReviewQC) {
     redirect("/admin")
   }
 
@@ -49,7 +51,7 @@ export default async function AdminApplicationsPage() {
     return (
       <div className="space-y-6">
         <h1 className="text-3xl font-black text-foreground">Applications</h1>
-        <AdminApplicationsClient applications={[]} />
+        <AdminApplicationsClient applications={[]} canApprove={currentUser?.role !== "MODERATOR" || !!currentUser?.canApproveApplications} />
       </div>
     );
   }
@@ -200,7 +202,7 @@ export default async function AdminApplicationsPage() {
         <p className="text-foreground/70">Review freelancer applications and manage approvals.</p>
       </div>
 
-      <AdminApplicationsClient applications={applications} />
+      <AdminApplicationsClient applications={applications} canApprove={currentUser?.role !== "MODERATOR" || !!currentUser?.canApproveApplications} />
     </div>
   )
 }

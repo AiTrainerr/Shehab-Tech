@@ -66,7 +66,7 @@ function MultiSelectDropdown({
   )
 }
 
-export function AdminApplicationsClient({ applications }: { applications: Application[] }) {
+export function AdminApplicationsClient({ applications, canApprove = true }: { applications: Application[]; canApprove?: boolean }) {
   const [statusFilter, setStatusFilter] = React.useState<string[]>([])
   const [projectFilter, setProjectFilter] = React.useState<string[]>([])
   const [downloadStatusFilter, setDownloadStatusFilter] = React.useState<string[]>([])
@@ -656,7 +656,7 @@ export function AdminApplicationsClient({ applications }: { applications: Applic
           >
             <Check className="w-4 h-4" /> {selectedAppIds.size === filtered.length && filtered.length > 0 ? "Deselect All" : "Select All"}
           </button>
-          {selectedAppIds.size > 0 && (
+          {canApprove && selectedAppIds.size > 0 && (
             <button 
               onClick={handleBulkApprove}
               disabled={bulkLoading}
@@ -877,7 +877,7 @@ export function AdminApplicationsClient({ applications }: { applications: Applic
                   <User className="w-4 h-4" /> Profile
                 </Link>
                 
-                {(app.status === 'PENDING' || app.status === 'FINAL_REVIEW' || app.status === 'UNDER_REVIEW') && (
+                {canApprove && (app.status === 'PENDING' || app.status === 'FINAL_REVIEW' || app.status === 'UNDER_REVIEW') && (
                   <>
                     <button 
                       onClick={() => setRejectId(app.id)}
@@ -948,7 +948,7 @@ export function AdminApplicationsClient({ applications }: { applications: Applic
                     </button>
                   )}
 
-                  {app.status === 'UNDER_REVIEW' && (app.totalSentences || 0) === 0 && (
+                  {canApprove && app.status === 'UNDER_REVIEW' && (app.totalSentences || 0) === 0 && (
                     <button
                       onClick={() => handleApprove(app.id)}
                       disabled={loading === app.id}
