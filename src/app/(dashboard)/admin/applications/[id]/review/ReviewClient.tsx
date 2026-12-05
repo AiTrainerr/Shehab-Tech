@@ -4,6 +4,7 @@ import * as React from "react"
 import { Check, X, Play, Square, Loader2, AlertTriangle, Download, Save, ChevronDown, ChevronUp, RotateCcw } from "lucide-react"
 import { saveBulkReview } from "@/app/actions/recordings"
 import { useRouter } from "next/navigation"
+import { DriveExportButton } from "@/components/drive-export-button"
 
 type Decision = {
   recordingId: string
@@ -177,16 +178,23 @@ export function ReviewClient({ application, sentences }: { application: any; sen
       <div className="glass p-5 rounded-2xl border border-border flex flex-col sm:flex-row gap-4 items-center justify-between">
         <div>
           <h3 className="font-bold text-lg">Download Files</h3>
-          <p className="text-sm text-foreground/60">Download all user recordings as a ZIP.</p>
+          <p className="text-sm text-foreground/60">Download all user recordings as a ZIP, or send them straight to Google Drive.</p>
         </div>
-        <button
-          onClick={() => {
-            window.open(`/api/recordings/download?projectId=${application.projectId}&userId=${application.userId}`, "_blank")
-          }}
-          className="flex items-center gap-2 px-5 py-2.5 bg-card border border-border hover:border-primary/50 text-foreground font-bold rounded-xl transition-all text-sm"
-        >
-          <Download className="w-4 h-4" /> Download ZIP
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => {
+              window.open(`/api/recordings/download?projectId=${application.projectId}&userId=${application.userId}`, "_blank")
+            }}
+            className="flex items-center gap-2 px-5 py-2.5 bg-card border border-border hover:border-primary/50 text-foreground font-bold rounded-xl transition-all text-sm"
+          >
+            <Download className="w-4 h-4" /> Download ZIP
+          </button>
+          <DriveExportButton
+            targets={[{ projectId: application.projectId, userId: application.userId }]}
+            label="Upload to Drive"
+            className="flex items-center gap-2 px-5 py-2.5 bg-indigo-500 hover:bg-indigo-600 text-white font-bold rounded-xl transition-all text-sm disabled:opacity-50"
+          />
+        </div>
       </div>
 
       {/* Sentences List */}

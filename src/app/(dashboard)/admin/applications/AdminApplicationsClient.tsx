@@ -1,6 +1,7 @@
 "use client"
 
 import { getApplicationFileNames } from "@/app/actions/recordings"
+import { DriveExportButton } from "@/components/drive-export-button"
 import * as React from "react"
 import Link from "next/link"
 import { Check, X, Search, FileText, User, BadgeCheck, Mic2, Download, Clock, ChevronDown, Lock, CheckCircle2, Sliders } from "lucide-react"
@@ -683,6 +684,13 @@ export function AdminApplicationsClient({ applications, canApprove = true }: { a
           >
             <FileText className="w-4 h-4" /> Download ZIPs ({selectedAppIds.size})
           </button>
+          <DriveExportButton
+            targets={filtered
+              .filter((a) => selectedAppIds.has(a.id))
+              .map((a) => ({ projectId: a.project.id, userId: a.user.id }))}
+            label={`Upload to Drive (${selectedAppIds.size})`}
+            className="flex-1 sm:flex-none px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-500/20 flex items-center justify-center gap-2 disabled:opacity-50"
+          />
         </div>
       </div>
 
