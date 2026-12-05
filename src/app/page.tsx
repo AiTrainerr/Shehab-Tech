@@ -9,6 +9,7 @@ import {
   Headphones, Database, Layers, CheckSquare, Lock, Phone, Mail, MessageSquare
 } from "lucide-react"
 import { useLanguage } from "@/lib/i18n/context"
+import { QuoteRequestForm } from "@/components/quote-request-form"
 
 export default function Home() {
   const { locale } = useLanguage()
@@ -61,7 +62,7 @@ export default function Home() {
                 <Link href="/projects" className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base sm:text-lg font-bold border border-border bg-card/60 hover:bg-card hover:border-primary/40 transition-all text-foreground">
                   {L("Browse Active Tasks","تصفح المهام الحالية")}
                 </Link>
-                <a href={quoteHref} className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base sm:text-lg font-bold border border-primary/40 bg-primary/10 hover:bg-primary/20 transition-all text-foreground">
+                <a href="#quote" className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base sm:text-lg font-bold border border-primary/40 bg-primary/10 hover:bg-primary/20 transition-all text-foreground">
                   {L("For Companies: Request a Quote","للشركات: اطلب عرض سعر")}
                 </a>
               </div>
@@ -461,6 +462,33 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ─── QUOTE REQUEST FORM ─── */}
+      <section id="quote" className="py-24 bg-card/40 border-y border-border scroll-mt-24">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="text-center space-y-3">
+            <span className="text-xs font-bold uppercase tracking-widest text-primary px-3 py-1 rounded-full bg-primary/10">
+              {L("For Companies","للشركات")}
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-black text-foreground tracking-tight">
+              {L("Request a quote","اطلب عرض سعر")}
+            </h2>
+            <p className="text-foreground/60 max-w-xl mx-auto">
+              {L(
+                "Tell us what you need and we will come back with a price and a timeline. Usually within one working day.",
+                "قول لنا محتاج إيه وهنرد عليك بالسعر والجدول الزمني، عادةً خلال يوم عمل واحد."
+              )}
+            </p>
+          </div>
+
+          <QuoteRequestForm />
+
+          <p className="text-center text-xs text-foreground/50">
+            {L("Prefer email?","تفضّل الإيميل؟")}{" "}
+            <a href={quoteHref} className="text-primary font-bold hover:underline">info@shehab-tech.com</a>
+          </p>
+        </div>
+      </section>
+
       {/* ─── LEADERSHIP & DIRECT CONTACT ─── */}
       <section className="py-24 relative overflow-hidden bg-background section-pattern">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-10">
@@ -550,7 +578,7 @@ export default function Home() {
             </div>
 
             <div className="pt-2 flex flex-col sm:flex-row gap-3">
-              <a href={quoteHref} className="btn-primary flex-1 text-center py-3.5 rounded-xl font-bold text-sm">
+              <a href="#quote" className="btn-primary flex-1 text-center py-3.5 rounded-xl font-bold text-sm">
                 {L("Request a Quote (Companies)","اطلب عرض سعر (للشركات)")}
               </a>
               <Link href="/register" className="btn-primary flex-1 text-center py-3.5 rounded-xl font-bold text-sm">
