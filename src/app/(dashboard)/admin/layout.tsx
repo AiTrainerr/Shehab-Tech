@@ -1,6 +1,7 @@
 import * as React from "react"
 import { prisma } from "@/lib/prisma"
 import { AdminSidebar } from "@/components/admin-sidebar"
+import { StaleBuildGuard } from "@/components/stale-build-guard"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
@@ -40,6 +41,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         moderatorType={currentUser.moderatorType}
       />
       <div className="flex-1 w-full lg:pl-64 overflow-x-hidden pb-20 lg:pb-0">
+        <StaleBuildGuard />
         {children}
       </div>
     </div>

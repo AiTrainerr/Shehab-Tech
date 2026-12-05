@@ -6,6 +6,7 @@ import { AudioWaveformVisualizer } from "@/components/audio-waveform-visualizer"
 // @ts-ignore
 import fixWebmDuration from "fix-webm-duration"
 import { uploadVoiceRecording, submitAllRecordings, generateProjectZipUrl } from "@/app/actions/recordings"
+import { isStaleServerActionError } from "@/lib/stale-action"
 
 type Sentence = {
   id: string
@@ -470,10 +471,18 @@ export function VoiceRecorder({
             setCurrentIndex(prev => prev + 1)
           }, 600)
         }
+      } else if (isStaleServerActionError(res.error)) {
+        alert("تم تحديث المنصة، فالرفع لم يكتمل.\nهيتم تحديث الصفحة الآن، وبعدها أعد تسجيل الجملة الحالية.\n\nThe platform was updated, so this upload failed. The page will reload; please record this sentence again.")
+        window.location.reload()
       } else {
         alert(res.error || "Upload failed")
       }
     } catch (err: any) {
+      if (isStaleServerActionError(err?.message)) {
+        alert("تم تحديث المنصة أثناء التسجيل، فالرفع لم يكتمل.\nهيتم تحديث الصفحة الآن، وبعدها أعد تسجيل الجملة الحالية.\n\nThe platform was updated, so this upload failed. The page will reload; please record this sentence again.")
+        window.location.reload()
+        return
+      }
       alert(`Audio Validation Error: ${err.message}`)
     } finally {
       setUploading(null)
@@ -915,13 +924,26 @@ export function VoiceRecorder({
             <button
               onClick={async () => {
                 setIsSubmittingAll(true)
-                const res = await submitAllRecordings(projectId)
-                if (res.success) {
-                  setSubmittedAll(true)
-                } else {
-                  alert("Failed to notify admin: " + res.error)
+                try {
+                  const res = await submitAllRecordings(projectId)
+                  if (res.success) {
+                    setSubmittedAll(true)
+                  } else if (isStaleServerActionError(res.error)) {
+                    alert("تم تحديث المنصة. هيتم تحديث الصفحة الآن.\n\nThe platform was updated. The page will reload now.")
+                    window.location.reload()
+                  } else {
+                    alert("Failed to notify admin: " + res.error)
+                  }
+                } catch (err: any) {
+                  if (isStaleServerActionError(err?.message)) {
+                    alert("تم تحديث المنصة. هيتم تحديث الصفحة الآن.\n\nThe platform was updated. The page will reload now.")
+                    window.location.reload()
+                  } else {
+                    alert("Failed to submit: " + (err?.message || err))
+                  }
+                } finally {
+                  setIsSubmittingAll(false)
                 }
-                setIsSubmittingAll(false)
               }}
               disabled={isSubmittingAll}
               className="mt-6 px-6 py-3 bg-green-500 text-white font-bold rounded-xl hover:bg-green-600 transition-all flex items-center justify-center gap-2 mx-auto shadow-lg shadow-green-500/20 disabled:opacity-50"

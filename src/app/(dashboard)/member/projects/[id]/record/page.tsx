@@ -4,6 +4,7 @@ import Link from "next/link"
 import { redirect, notFound } from "next/navigation"
 import { ArrowLeft, Mic } from "lucide-react"
 import { VoiceRecorder } from "@/components/voice-recorder"
+import { StaleBuildGuard } from "@/components/stale-build-guard"
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -167,6 +168,7 @@ export default async function ProjectRecordPage({ params }: { params: Promise<{ 
           </div>
         )}
       </div>
+      <StaleBuildGuard />
     </div>
   )
 }
