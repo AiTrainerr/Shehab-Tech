@@ -4,12 +4,13 @@ import * as React from "react"
 import Link from "next/link"
 import { useTheme } from "next-themes"
 import { usePathname } from "next/navigation"
-import { Moon, Sun, Menu, X, LogOut, User, BadgeCheck, Zap } from "lucide-react"
+import { Moon, Sun, Menu, X, LogOut, User, BadgeCheck } from "lucide-react"
 import { logoutUser } from "@/app/actions/logout"
 import { NotificationBell } from "@/components/notification-bell"
 import { DesktopModeToggle } from "./desktop-mode-toggle"
 import { LanguageToggle } from "./language-toggle"
 import { useLanguage } from "@/lib/i18n/context"
+import { Logo } from "@/components/logo"
 
 function NavLink({ href, children, onClick }: { href: string; children: React.ReactNode; onClick?: () => void }) {
   const pathname = usePathname()
@@ -18,7 +19,7 @@ function NavLink({ href, children, onClick }: { href: string; children: React.Re
     <Link
       href={href}
       onClick={onClick}
-      className={`min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-xl text-sm font-semibold transition-all ${
+      className={`min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-md text-sm font-semibold transition-all ${
         isActive
           ? 'text-primary bg-primary/10'
           : 'text-foreground/75 hover:text-foreground hover:bg-muted'
@@ -40,20 +41,14 @@ export function Navbar({ user }: { user?: any }) {
   React.useEffect(() => { setMounted(true) }, [])
 
   return (
-    <nav className="fixed w-full z-50 top-0 start-0 px-3 pt-3">
-      <div className="glass max-w-7xl mx-auto rounded-2xl border border-border px-4 sm:px-5">
+    <nav className="fixed w-full z-50 top-0 start-0 bg-background border-b border-border">
+      <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
 
           {/* Logo */}
-          <Link href="/" className="min-h-[44px] flex items-center gap-2.5 shrink-0 group">
-            <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-primary text-primary-foreground shadow-sm transition-transform group-hover:scale-105">
-              <Zap className="w-4 h-4 fill-current" />
-            </div>
-            <span dir="ltr" className="text-base font-black tracking-tight">
-              <span className="text-foreground">SHEHAB</span>
-              <span className="text-primary font-bold ms-1">TECH</span>
-            </span>
-          </Link>
+          <div className="min-h-[44px] flex items-center shrink-0">
+            <Logo />
+          </div>
 
           {/* Desktop nav links */}
           <div className="hidden md:flex items-center gap-1 ms-4">
@@ -64,7 +59,7 @@ export function Navbar({ user }: { user?: any }) {
                 <NavLink href="/projects">{dict.common.projects}</NavLink>
                 <a 
                   href="mailto:info@shehab-tech.com" 
-                  className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-xl text-sm font-semibold text-foreground/75 hover:text-foreground hover:bg-muted transition-all"
+                  className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-md text-sm font-semibold text-foreground/75 hover:text-foreground hover:bg-muted transition-all"
                 >
                   {dict.common.contact}
                 </a>
@@ -97,7 +92,7 @@ export function Navbar({ user }: { user?: any }) {
             {mounted && (
               <button
                 onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-muted border border-border/60 transition-all"
+                className="min-h-[44px] min-w-[44px] rounded-md flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-muted border border-border/60 transition-all"
                 aria-label="Toggle theme"
               >
                 {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -109,7 +104,7 @@ export function Navbar({ user }: { user?: any }) {
                 <div className="hidden md:flex items-center gap-2">
                   <Link 
                     href="/login" 
-                    className="min-h-[44px] px-4 py-2 text-sm font-bold text-foreground/80 hover:text-foreground transition-all rounded-xl hover:bg-muted inline-flex items-center justify-center"
+                    className="min-h-[44px] px-4 py-2 text-sm font-bold text-foreground/80 hover:text-foreground transition-all rounded-md hover:bg-muted inline-flex items-center justify-center"
                   >
                     {dict.common.login}
                   </Link>
@@ -122,7 +117,7 @@ export function Navbar({ user }: { user?: any }) {
                 </div>
                 <button 
                   onClick={() => setIsMenuOpen(!isMenuOpen)} 
-                  className="md:hidden min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center text-foreground/80 hover:bg-muted border border-border/60 transition-all"
+                  className="md:hidden min-h-[44px] min-w-[44px] rounded-md flex items-center justify-center text-foreground/80 hover:bg-muted border border-border/60 transition-all"
                   aria-label="Toggle navigation menu"
                 >
                   {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -141,7 +136,7 @@ export function Navbar({ user }: { user?: any }) {
                     {user?.avatarUrl ? <img src={user.avatarUrl} alt="Avatar" className="w-full h-full object-cover" /> : <User className="w-4 h-4 text-primary" />}
                   </div>
                   {user?.verificationStatus === "VERIFIED" && (
-                    <div className="absolute -bottom-0.5 -end-0.5 bg-card rounded-full p-[1px] shadow">
+                    <div className="absolute -bottom-0.5 -end-0.5 bg-card rounded-full p-[1px]">
                       <BadgeCheck className="w-3.5 h-3.5 text-success" />
                     </div>
                   )}
@@ -155,7 +150,7 @@ export function Navbar({ user }: { user?: any }) {
                     try { await logoutUser(); } catch(err) {} 
                     window.location.href = "/login"; 
                   }}
-                  className="hidden md:flex min-h-[44px] min-w-[44px] rounded-xl items-center justify-center text-foreground/50 hover:text-destructive hover:bg-destructive/10 transition-all"
+                  className="hidden md:flex min-h-[44px] min-w-[44px] rounded-md items-center justify-center text-foreground/50 hover:text-destructive hover:bg-destructive/10 transition-all"
                   title={dict.common.logout}
                 >
                   <LogOut className="w-4 h-4" />
@@ -163,7 +158,7 @@ export function Navbar({ user }: { user?: any }) {
 
                 <button 
                   onClick={() => setIsMenuOpen(!isMenuOpen)} 
-                  className="md:hidden min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center text-foreground/80 hover:bg-muted border border-border/60 transition-all"
+                  className="md:hidden min-h-[44px] min-w-[44px] rounded-md flex items-center justify-center text-foreground/80 hover:bg-muted border border-border/60 transition-all"
                   aria-label="Toggle navigation menu"
                 >
                   {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -177,27 +172,27 @@ export function Navbar({ user }: { user?: any }) {
 
       {/* Mobile menu */}
       {isMenuOpen && (
-        <div className="glass mt-2 max-w-7xl mx-auto rounded-2xl border border-border md:hidden overflow-hidden shadow-lg animate-slide-up">
+        <div className="max-w-6xl mx-auto border-t border-border bg-background md:hidden overflow-hidden">
           <div className="px-4 py-4 space-y-1">
             {!userRole ? (
               <>
-                <Link href="/" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">
+                <Link href="/" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">
                   {dict.common.home}
                 </Link>
-                <Link href="/#about" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">
+                <Link href="/#about" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">
                   {dict.common.about}
                 </Link>
-                <Link href="/projects" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">
+                <Link href="/projects" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">
                   {dict.common.projects}
                 </Link>
-                <a href="mailto:info@shehab-tech.com" className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">
+                <a href="mailto:info@shehab-tech.com" className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">
                   {dict.common.contact}
                 </a>
                 <div className="flex gap-2 pt-3 border-t border-border">
                   <Link 
                     href="/login" 
                     onClick={() => setIsMenuOpen(false)} 
-                    className="min-h-[44px] flex-1 inline-flex items-center justify-center text-center px-4 py-2.5 text-sm font-semibold border border-border rounded-xl hover:bg-muted transition-all"
+                    className="min-h-[44px] flex-1 inline-flex items-center justify-center text-center px-4 py-2.5 text-sm font-semibold border border-border rounded-md hover:bg-muted transition-all"
                   >
                     {dict.common.login}
                   </Link>
@@ -226,35 +221,35 @@ export function Navbar({ user }: { user?: any }) {
                   <div className="max-h-[55vh] overflow-y-auto space-y-0.5 pb-2 mb-2 border-b border-border">
                     {userRole !== "MODERATOR" && (
                       <>
-                        <Link href="/admin" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">{dict.nav.adminDashboard}</Link>
-                        <Link href="/admin/users" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Users</Link>
-                        <Link href="/admin/projects" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">{dict.common.projects}</Link>
+                        <Link href="/admin" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">{dict.nav.adminDashboard}</Link>
+                        <Link href="/admin/users" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Users</Link>
+                        <Link href="/admin/projects" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">{dict.common.projects}</Link>
                       </>
                     )}
-                    {userRole === "MODERATOR" && <Link href="/member" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">{dict.nav.freelancerDashboard}</Link>}
-                    {(!userRole || userRole !== "MODERATOR" || user?.canApproveApplications || user?.canReviewQC) && <Link href="/admin/applications" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Applications</Link>}
+                    {userRole === "MODERATOR" && <Link href="/member" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">{dict.nav.freelancerDashboard}</Link>}
+                    {(!userRole || userRole !== "MODERATOR" || user?.canApproveApplications || user?.canReviewQC) && <Link href="/admin/applications" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Applications</Link>}
                     {(!userRole || userRole !== "MODERATOR" || user?.canReviewQC) && (
                       <>
-                        <Link href="/admin/transcription" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Transcription QA</Link>
+                        <Link href="/admin/transcription" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Transcription QA</Link>
                       </>
                     )}
-                    <Link href="/admin/comments" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Comments</Link>
-                    <Link href="/member/profile" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Profile</Link>
+                    <Link href="/admin/comments" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Comments</Link>
+                    <Link href="/member/profile" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Profile</Link>
                     {userRole !== "MODERATOR" && (
                       <div className="pt-2 mt-1 border-t border-border/50">
                         <p className="px-3 text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Management</p>
-                        <Link href="/admin/analytics" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Analytics</Link>
-                        <Link href="/admin/skills" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Skills</Link>
-                        <Link href="/admin/verification" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Verification Requests</Link>
-                        <Link href="/admin/payments" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Payments</Link>
+                        <Link href="/admin/analytics" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Analytics</Link>
+                        <Link href="/admin/skills" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Skills</Link>
+                        <Link href="/admin/verification" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Verification Requests</Link>
+                        <Link href="/admin/payments" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Payments</Link>
                       </div>
                     )}
                   </div>
                 ) : (
                   <div className="space-y-0.5 pb-2 mb-2 border-b border-border">
-                    <Link href="/member" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">{dict.common.dashboard}</Link>
-                    <Link href="/member/projects" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">{dict.common.projects}</Link>
-                    <Link href="/member/profile" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Profile</Link>
+                    <Link href="/member" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">{dict.common.dashboard}</Link>
+                    <Link href="/member/projects" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">{dict.common.projects}</Link>
+                    <Link href="/member/profile" onClick={() => setIsMenuOpen(false)} className="min-h-[44px] flex items-center px-3.5 py-2.5 rounded-md text-sm font-semibold hover:bg-muted hover:text-primary transition-all">Profile</Link>
                   </div>
                 )}
 
@@ -268,7 +263,7 @@ export function Navbar({ user }: { user?: any }) {
                       try { await logoutUser(); } catch(err) {} 
                       window.location.href = "/login"; 
                     }}
-                    className="min-h-[44px] w-full flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-destructive hover:bg-destructive/10 transition-all"
+                    className="min-h-[44px] w-full flex items-center gap-2 px-3.5 py-2.5 rounded-md text-sm font-semibold text-destructive hover:bg-destructive/10 transition-all"
                   >
                     <LogOut className="w-4 h-4" /> {dict.common.logout}
                   </button>

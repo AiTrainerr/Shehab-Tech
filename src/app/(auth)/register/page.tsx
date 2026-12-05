@@ -5,6 +5,7 @@ import Link from "next/link"
 import { ArrowRight, UserPlus, Shield, Zap } from "lucide-react"
 import { registerUser } from "@/app/actions/auth"
 import { useRouter, useSearchParams } from "next/navigation"
+import { Logo } from "@/components/logo"
 
 const countryDialCodes: Record<string, string> = {
   EG: "+20", SA: "+966", AE: "+971", JO: "+962", LB: "+961", DZ: "+213", MA: "+212",
@@ -92,15 +93,12 @@ export default function RegisterPage() {
       <div className="absolute top-1/4 left-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-3xl -z-10" />
       <div className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-blue-500/10 rounded-full blur-3xl -z-10" />
 
-      <div className="max-w-4xl w-full grid md:grid-cols-5 bg-card border border-border shadow-2xl rounded-3xl overflow-hidden glass">
+      <div className="max-w-4xl w-full grid md:grid-cols-5 bg-card border border-border overflow-hidden">
         
         {/* Left Side / Progress */}
-        <div className="hidden md:flex flex-col col-span-2 bg-gradient-to-br from-primary/10 to-primary/5 p-8 border-r border-border relative">
+        <div className="hidden md:flex flex-col col-span-2 bg-muted/40 p-8 border-r border-border">
           <div className="mb-12">
-            <Link href="/" className="flex items-center gap-2">
-              <span className="text-xl font-black text-primary">SHEHAB</span>
-              <span className="text-xl font-light text-foreground">TECH</span>
-            </Link>
+            <Logo size="md" />
           </div>
           
           <h2 className="text-3xl font-black text-foreground mb-4">Join the Elite Workforce</h2>
@@ -114,7 +112,7 @@ export default function RegisterPage() {
               { num: 4, title: "Verification", desc: "ID & Selfie upload" }
             ].map((s) => (
               <div key={s.num} className={`relative flex items-center gap-4 group is-active ${step >= s.num ? 'opacity-100' : 'opacity-40'}`}>
-                <div className={`flex items-center justify-center w-10 h-10 rounded-full border-2 bg-card ${step >= s.num ? 'border-primary text-primary shadow-[0_0_15px_rgba(37,99,235,0.5)]' : 'border-border text-foreground/50'} font-bold z-10 relative shrink-0`}>
+                <div className={`flex items-center justify-center w-10 h-10 rounded-full border-2 bg-card ${step >= s.num ? 'border-primary text-primary' : 'border-border text-foreground/50'} font-bold z-10 relative shrink-0`}>
                   {step > s.num ? <Shield className="w-5 h-5" /> : s.num}
                 </div>
                 <div className="min-w-0 flex-1 text-left">
@@ -144,36 +142,38 @@ export default function RegisterPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <label className="text-sm font-semibold">First Name</label>
-                    <input name="firstName" type="text" className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="John" required={step===1} />
+                    <input name="firstName" type="text" className="w-full px-4 py-3 rounded-md bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="John" required={step===1} />
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-semibold">Last Name</label>
-                    <input name="lastName" type="text" className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="Doe" required={step===1} />
+                    <input name="lastName" type="text" className="w-full px-4 py-3 rounded-md bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="Doe" required={step===1} />
                   </div>
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-semibold">Middle Name (Optional)</label>
-                  <input name="middleName" type="text" className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="William" />
+                  <input name="middleName" type="text" className="w-full px-4 py-3 rounded-md bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="William" />
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-semibold">Email Address</label>
-                  <input name="email" type="email" className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="john@example.com" required={step===1} />
+                  <input name="email" type="email" className="w-full px-4 py-3 rounded-md bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="john@example.com" required={step===1} />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2 relative">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
                     <label className="text-sm font-semibold">Password</label>
-                    <input name="password" type={showPassword ? "text" : "password"} className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all pr-12" placeholder="••••••••" required={step===1} />
-                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute bottom-3 right-4 text-foreground/50 hover:text-foreground">
+                    <div className="relative">
+                      <input name="password" type={showPassword ? "text" : "password"} className="w-full px-4 py-3 pr-12 rounded-md bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="••••••••" required={step===1} />
+                      <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/50 hover:text-foreground">
                       {showPassword ? (
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path><line x1="2" y1="2" x2="22" y2="22"></line></svg>
                       ) : (
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                       )}
-                    </button>
+                      </button>
+                    </div>
                   </div>
-                  <div className="space-y-2 relative">
+                  <div className="space-y-2">
                     <label className="text-sm font-semibold">Confirm Password</label>
-                    <input name="confirmPassword" type={showPassword ? "text" : "password"} className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all pr-12" placeholder="••••••••" required={step===1} />
+                    <input name="confirmPassword" type={showPassword ? "text" : "password"} className="w-full px-4 py-3 rounded-md bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="••••••••" required={step===1} />
                   </div>
                 </div>
             </div>
@@ -181,7 +181,7 @@ export default function RegisterPage() {
             <div className={`space-y-4 animate-in fade-in slide-in-from-right-4 duration-500 ${step === 2 ? 'block' : 'hidden'}`}>
                 <div className="space-y-2">
                   <label className="text-sm font-semibold">Gender</label>
-                  <select name="gender" className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all appearance-none" required={step===2}>
+                  <select name="gender" className="w-full px-4 py-3 rounded-md bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all appearance-none" required={step===2}>
                     <option value="">Select Gender</option>
                     <option value="male">Male</option>
                     <option value="female">Female</option>
@@ -190,11 +190,11 @@ export default function RegisterPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <label className="text-sm font-semibold">Age</label>
-                    <input name="age" type="number" min="18" className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="25" required={step===2} />
+                    <input name="age" type="number" min="18" className="w-full px-4 py-3 rounded-md bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="25" required={step===2} />
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-semibold">Country</label>
-                    <select name="country" value={selectedCountry} onChange={(e) => setSelectedCountry(e.target.value)} className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all appearance-none" required={step===2}>
+                    <select name="country" value={selectedCountry} onChange={(e) => setSelectedCountry(e.target.value)} className="w-full px-4 py-3 rounded-md bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all appearance-none" required={step===2}>
                       <option value="">Select Country</option>
                       <option value="EG">Egypt</option>
                       <option value="SA">Saudi Arabia</option>
@@ -266,10 +266,10 @@ export default function RegisterPage() {
                         You need to verify your account to withdraw earnings. You can do this now or later from your profile.
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <button type="button" onClick={() => setVerificationChoice("now")} className="p-4 border-2 border-primary/20 bg-primary/5 rounded-xl font-bold text-primary hover:bg-primary/10 transition-colors">
+                        <button type="button" onClick={() => setVerificationChoice("now")} className="p-4 border-2 border-primary/20 bg-primary/5 rounded-md font-bold text-primary hover:bg-primary/10 transition-colors">
                           Verify Now
                         </button>
-                        <button type="button" onClick={() => setVerificationChoice("later")} className="p-4 border-2 border-border bg-background rounded-xl font-bold text-foreground/70 hover:bg-card transition-colors">
+                        <button type="button" onClick={() => setVerificationChoice("later")} className="p-4 border-2 border-border bg-background rounded-md font-bold text-foreground/70 hover:bg-card transition-colors">
                           Verify Later
                         </button>
                       </div>
@@ -304,14 +304,14 @@ export default function RegisterPage() {
 
             <div className="flex items-center justify-between pt-6 border-t border-border">
               {step > 1 ? (
-                <button type="button" onClick={() => setStep(step - 1)} className="px-6 py-3 rounded-xl font-semibold text-foreground/70 hover:text-foreground hover:bg-card transition-colors">
+                <button type="button" onClick={() => setStep(step - 1)} className="px-6 py-3 rounded-md font-semibold text-foreground/70 hover:text-foreground hover:bg-card transition-colors">
                   Back
                 </button>
               ) : (
                 <div />
               )}
               
-              <button disabled={isLoading || (step === 4 && !verificationChoice)} type="submit" className="px-8 py-3 btn-primary rounded-xl font-bold flex items-center gap-2 hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed">
+              <button disabled={isLoading || (step === 4 && !verificationChoice)} type="submit" className="px-8 py-3 btn-primary rounded-md font-bold flex items-center gap-2 hover:bg-primary/90 transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed">
                 {isLoading ? "Processing..." : (step < 4 ? "Continue" : "Complete Registration")} {!isLoading && <ArrowRight className="w-5 h-5" />}
               </button>
             </div>

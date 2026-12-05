@@ -1,12 +1,35 @@
 import { prisma } from "@/lib/prisma"
 import { PublicProjectsClient } from "./PublicProjectsClient"
 
+// Project descriptions are rich text. The public list shows a plain-text summary,
+// so strip the markup instead of printing tags (and entities) to visitors.
+function toPlainText(value: string | null | undefined): string {
+  if (!value) return ""
+  let text = value
+  // Unwrap escaped markup first, so "&lt;p&gt;" becomes "<p>" and then gets stripped.
+  for (let i = 0; i < 3; i++) {
+    const next = text
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+    if (next === text) break
+    text = next
+  }
+  text = text.replace(/<[^>]*>/g, " ")
+  return text.replace(/\s+/g, " ").trim()
+}
+
 // Public pages: cache the rendered page for 60s so a visit does not re-run the
 // database queries. Admin edits show up within a minute.
 export const revalidate = 60
 
 export default async function ProjectsPage() {
-  // Fetch only OPEN or IN_PROGRESS projects
+  // Fetch only OPEN or IN_PROGRESS projects. A deployment without a database
+  // (preview builds run without DATABASE_URL) still renders the page instead of
+  // failing the whole build, so the public list degrades to "no open projects".
   const projects = await prisma.project.findMany({
     where: {
       status: { in: ["OPEN", "IN_PROGRESS"] }
@@ -20,6 +43,9 @@ export default async function ProjectsPage() {
       }
     },
     orderBy: { createdAt: "desc" }
+  }).catch((error) => {
+    console.error("ProjectsPage: could not load projects", error)
+    return []
   })
 
   // Format the project records
@@ -30,7 +56,7 @@ export default async function ProjectsPage() {
     return {
       id: p.id,
       title: p.title,
-      description: p.description,
+      description: toPlainText(p.description),
       price: p.price,
       reqCountry: p.reqCountry,
       createdAt: p.createdAt.toISOString(),

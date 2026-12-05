@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { ArrowRight, Mail, Lock, Eye, EyeOff, AlertTriangle, Zap } from "lucide-react"
 import { loginUser } from "@/app/actions/auth"
+import { Logo } from "@/components/logo"
 import { useRouter } from "next/navigation"
 
 function LoginForm() {
@@ -45,7 +46,7 @@ function LoginForm() {
   return (
     <form className="space-y-6" onSubmit={handleSubmit}>
       {error && (
-        <div className="p-4 bg-red-500/10 border border-red-500/30 text-red-500 rounded-xl text-sm flex items-start gap-3">
+        <div className="p-4 bg-red-500/10 border border-red-500/30 text-red-500 rounded-md text-sm flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
@@ -55,18 +56,18 @@ function LoginForm() {
         <label className="text-sm font-semibold">Email Address</label>
         <div className="relative">
           <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40" />
-          <input name="email" type="email" className="w-full pl-12 pr-4 py-4 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="john@example.com" required />
+          <input name="email" type="email" className="w-full pl-12 pr-4 py-4 rounded-md bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="john@example.com" required />
         </div>
       </div>
       
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <label className="text-sm font-semibold">Password</label>
-          <Link href="/forgot-password" className="text-xs text-primary hover:underline font-medium">Forgot password?</Link>
+          <Link href="/forgot-password" dir="ltr" className="text-xs text-primary-text hover:underline font-medium">Forgot password?</Link>
         </div>
         <div className="relative">
           <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40" />
-          <input name="password" type={showPassword ? "text" : "password"} className="w-full pl-12 pr-12 py-4 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="••••••••" required />
+          <input name="password" type={showPassword ? "text" : "password"} className="w-full pl-12 pr-12 py-4 rounded-md bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="••••••••" required />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
@@ -78,7 +79,7 @@ function LoginForm() {
         </div>
       </div>
 
-      <button disabled={isLoading} type="submit" className="w-full py-3.5 btn-primary rounded-xl font-bold flex items-center justify-center gap-2 disabled:opacity-50 text-base">
+      <button disabled={isLoading} type="submit" className="w-full py-3.5 btn-primary rounded-md font-bold flex items-center justify-center gap-2 disabled:opacity-50 text-base">
         {isLoading ? "Logging in..." : "Log In"} {!isLoading && <ArrowRight className="w-5 h-5" />}
       </button>
     </form>
@@ -87,16 +88,12 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen pt-20 flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Background decorations */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-3xl -z-10" />
-
-      <div className="max-w-md w-full glass border border-border shadow-2xl rounded-3xl overflow-hidden p-8">
-        <div className="text-center mb-10">
-          <Link href="/" className="inline-flex items-center gap-2 mb-6">
-            <span className="text-2xl font-black text-primary">SHEHAB</span>
-            <span className="text-2xl font-light text-foreground">TECH</span>
-          </Link>
+    <div dir="ltr" className="min-h-screen pt-24 pb-12 flex items-center justify-center p-4">
+      <div className="max-w-md w-full bg-card border border-border p-8">
+        <div className="text-center mb-8">
+          <div className="mb-6">
+            <Logo size="lg" />
+          </div>
           <h2 className="text-3xl font-black text-foreground">Welcome Back</h2>
           <p className="text-foreground/70 mt-2">Log in to your dashboard to view new projects</p>
         </div>

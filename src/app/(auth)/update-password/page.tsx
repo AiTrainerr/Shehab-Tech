@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Key, ArrowRight } from "lucide-react"
 import { updatePasswordAction } from "@/app/actions/auth"
 import { useRouter } from "next/navigation"
+import { Logo } from "@/components/logo"
 
 export default function UpdatePasswordPage() {
   const [password, setPassword] = React.useState("")
@@ -30,15 +31,12 @@ export default function UpdatePasswordPage() {
   }
 
   return (
-    <div className="min-h-screen pt-20 flex items-center justify-center p-4 relative overflow-hidden">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-3xl -z-10" />
-
-      <div className="max-w-md w-full glass border border-border shadow-2xl rounded-3xl overflow-hidden p-8">
-        <div className="text-center mb-10">
-          <Link href="/" className="inline-flex items-center gap-2 mb-6">
-            <span className="text-2xl font-black text-primary">SHEHAB</span>
-            <span className="text-2xl font-light text-foreground">TECH</span>
-          </Link>
+    <div dir="ltr" className="min-h-screen pt-24 pb-12 flex items-center justify-center p-4">
+      <div className="max-w-md w-full bg-card border border-border p-8">
+        <div className="text-center mb-8">
+          <div className="mb-6">
+            <Logo size="lg" />
+          </div>
           <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-4">
             <Key className="w-8 h-8" />
           </div>
@@ -57,7 +55,7 @@ export default function UpdatePasswordPage() {
                 type="password" 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-12 pr-4 py-4 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" 
+                className="w-full pl-12 pr-4 py-4 rounded-md bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" 
                 placeholder="••••••••" 
                 required 
                 minLength={6}
@@ -65,7 +63,7 @@ export default function UpdatePasswordPage() {
             </div>
           </div>
 
-          <button disabled={isLoading} type="submit" className="w-full py-4 bg-primary text-primary-foreground rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-0.5 disabled:opacity-50">
+          <button disabled={isLoading} type="submit" className="w-full py-4 bg-primary text-primary-foreground rounded-md font-bold flex items-center justify-center gap-2 hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-0.5 disabled:opacity-50">
             {isLoading ? "Updating..." : "Update Password"} {!isLoading && <ArrowRight className="w-5 h-5" />}
           </button>
         </form>

@@ -127,13 +127,13 @@ export function PublicProjectsClient({ initialProjects }: Props) {
                 placeholder="Search projects by keyword, skill, or language..." 
                 value={searchTerm}
                 onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-                className="w-full pl-12 pr-4 py-4 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                className="w-full pl-12 pr-4 py-4 rounded-md bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
               />
             </div>
             {searchTerm && (
               <button 
                 onClick={() => setSearchTerm("")}
-                className="px-6 py-4 bg-background border border-border rounded-xl font-semibold hover:bg-card transition-colors"
+                className="px-6 py-4 bg-background border border-border rounded-md font-semibold hover:bg-card transition-colors"
               >
                 Clear
               </button>
@@ -143,7 +143,7 @@ export function PublicProjectsClient({ initialProjects }: Props) {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid lg:grid-cols-4 gap-8">
+        <div className="grid lg:grid-cols-4 gap-8 min-w-0">
           
           {/* Sidebar Filters */}
           <aside className="hidden lg:block space-y-8">
@@ -211,16 +211,16 @@ export function PublicProjectsClient({ initialProjects }: Props) {
           </aside>
 
           {/* Project Listings */}
-          <main className="lg:col-span-3 space-y-6">
-            <div className="flex justify-between items-center mb-6">
-              <span className="font-semibold text-foreground/70">
+          <main className="lg:col-span-3 space-y-6 min-w-0">
+            <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
+              <span className="font-semibold text-foreground/70 min-w-0">
                 Showing {sorted.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}-
                 {Math.min(currentPage * itemsPerPage, sorted.length)} of {sorted.length} projects
               </span>
               <select 
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="bg-background border border-border rounded-lg px-4 py-2 text-sm font-medium outline-none focus:border-primary"
+                className="bg-background border border-border rounded-md px-4 py-2 text-sm font-medium outline-none focus:border-primary"
               >
                 <option value="newest">Newest First</option>
                 <option value="highest_paid">Highest Paid</option>
@@ -240,10 +240,10 @@ export function PublicProjectsClient({ initialProjects }: Props) {
               }
 
               return (
-                <div key={p.id} className="glass p-6 rounded-2xl border border-border/80 card-hover group">
-                  <div className="flex flex-col md:flex-row justify-between gap-6">
+                <div key={p.id} className="bg-card p-6 border border-border card-hover group min-w-0">
+                  <div className="flex flex-col md:flex-row justify-between gap-6 min-w-0">
                     
-                    <div className="flex-1">
+                    <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap gap-2 mb-3">
                         <span className="px-2.5 py-1 bg-primary/10 text-primary text-xs font-bold rounded-md uppercase tracking-wider">
                           Active
@@ -255,14 +255,14 @@ export function PublicProjectsClient({ initialProjects }: Props) {
                         )}
                       </div>
                       
-                      <h2 className="text-2xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
+                      <h2 className="text-2xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors break-words">
                         {p.title}
                       </h2>
-                      <p className="text-foreground/70 text-sm mb-6 leading-relaxed max-w-3xl line-clamp-2">
+                      <p className="text-foreground/70 text-sm mb-6 leading-relaxed max-w-3xl line-clamp-2 break-words">
                         {p.description}
                       </p>
                       
-                      <div className="flex flex-wrap gap-4 sm:gap-6 text-sm font-medium text-foreground/60">
+                      <div className="flex flex-wrap gap-4 sm:gap-6 text-sm font-medium text-foreground/60 min-w-0">
                         {p.languages.length > 0 && (
                           <div className="flex items-center gap-1.5">
                             <Globe2 className="w-4 h-4 text-primary" /> {p.languages.map(l => l.language).join(", ")}
@@ -310,7 +310,7 @@ export function PublicProjectsClient({ initialProjects }: Props) {
                       </div>
                       <Link 
                         href={`/projects/${p.id}`} 
-                        className="w-full md:w-auto px-6 py-3 btn-primary text-center rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-sm"
+                        className="w-full md:w-auto px-6 py-3 btn-primary text-center rounded-md font-bold transition-all flex items-center justify-center gap-2 text-sm"
                       >
                         Apply Now <ArrowRight className="w-4 h-4" />
                       </Link>
@@ -322,7 +322,7 @@ export function PublicProjectsClient({ initialProjects }: Props) {
             })}
 
             {paginated.length === 0 && (
-              <div className="text-center py-12 glass rounded-2xl border border-border text-foreground/50">
+              <div className="text-center py-12 rounded-md border border-border text-foreground/50">
                 <Briefcase className="w-12 h-12 mx-auto mb-3 opacity-25" />
                 <p>No projects found matching your filters.</p>
               </div>
@@ -334,7 +334,7 @@ export function PublicProjectsClient({ initialProjects }: Props) {
                 <button 
                   onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                   disabled={currentPage === 1}
-                  className="w-10 h-10 flex items-center justify-center rounded-lg border border-border hover:bg-card disabled:opacity-50"
+                  className="w-10 h-10 flex items-center justify-center rounded-md border border-border hover:bg-card disabled:opacity-50"
                 >
                   &lt;
                 </button>
@@ -342,7 +342,7 @@ export function PublicProjectsClient({ initialProjects }: Props) {
                   <button 
                     key={idx}
                     onClick={() => setCurrentPage(idx + 1)}
-                    className={`w-10 h-10 flex items-center justify-center rounded-lg font-bold transition-colors ${
+                    className={`w-10 h-10 flex items-center justify-center rounded-md font-bold transition-colors ${
                       currentPage === idx + 1 
                         ? "bg-primary text-primary-foreground" 
                         : "border border-border hover:bg-card font-medium"
@@ -354,7 +354,7 @@ export function PublicProjectsClient({ initialProjects }: Props) {
                 <button 
                   onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                   disabled={currentPage === totalPages}
-                  className="w-10 h-10 flex items-center justify-center rounded-lg border border-border hover:bg-card disabled:opacity-50"
+                  className="w-10 h-10 flex items-center justify-center rounded-md border border-border hover:bg-card disabled:opacity-50"
                 >
                   &gt;
                 </button>
