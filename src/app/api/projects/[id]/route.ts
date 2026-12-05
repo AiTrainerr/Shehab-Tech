@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma"
 import { NextResponse } from "next/server"
 import { getApiUser } from "@/lib/api-auth"
+import { getProjectDriveFolder } from "@/lib/drive-folder"
 
 export async function GET(
   request: Request,
@@ -34,7 +35,10 @@ export async function GET(
       })
     }
 
-    return NextResponse.json({ project, sentenceCount, sentences })
+    // Read-only for external sync: the Drive folder configured for this project.
+    const driveFolder = await getProjectDriveFolder(id)
+
+    return NextResponse.json({ project, sentenceCount, sentences, driveFolder })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
