@@ -30,21 +30,32 @@ const serwist = new Serwist({
 serwist.addEventListeners();
 
 self.addEventListener("push", (event: any) => {
-  if (event.data) {
-    const data = event.data.json();
-    const options = {
-      body: data.body,
-      icon: data.icon || "/icon-192.png",
-      badge: "/icon-192.png",
-      vibrate: [100, 50, 100],
-      data: {
-        url: data.url || "/"
-      },
-      tag: "shehab-tech-push",
-      renotify: false
-    };
-    event.waitUntil(self.registration.showNotification(data.title, options));
+  if (!event.data) return;
+
+  let data: any = {};
+  try {
+    data = event.data.json();
+  } catch {
+    data = { title: "Shehab Tech", body: event.data.text() };
   }
+
+  const options = {
+    body: data.body,
+    icon: data.icon || "/icon-192.png",
+    badge: "/icon-192.png",
+    vibrate: [80, 40, 80],
+    data: {
+      url: data.url || "/"
+    },
+    // A fresh tag per notification, so a second one is not silently folded into the
+    // first. renotify makes the device alert again for each one instead of replacing
+    // the previous notification quietly.
+    tag: data.tag || `shehab-tech-${Date.now()}`,
+    renotify: true,
+    timestamp: Date.now(),
+    silent: false
+  };
+  event.waitUntil(self.registration.showNotification(data.title || "Shehab Tech", options));
 });
 
 self.addEventListener("notificationclick", (event: any) => {

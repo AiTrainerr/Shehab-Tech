@@ -48,6 +48,15 @@ export async function subscribeToPush(subscription: any) {
 
 export async function sendPushNotification(userId: string, title: string, body: string, url: string = "/") {
   try {
+    if (!process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
+      // Without both keys web-push cannot sign the request, so say it loudly rather
+      // than failing one subscriber at a time.
+      console.error(
+        "[push] VAPID keys are not configured (NEXT_PUBLIC_VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY), so push notifications cannot be sent."
+      )
+      return { success: false, error: "VAPID keys are not configured" }
+    }
+
     const subscriptions = await prisma.pushSubscription.findMany({
       where: { userId }
     })
@@ -72,9 +81,10 @@ export async function sendPushNotification(userId: string, title: string, body: 
         },
         payload
       ).catch(err => {
-        if (err.statusCode === 404 || err.statusCode === 410) {
-          // Subscription expired or unsubscribed, delete it
-          console.log("Subscription expired, deleting:", sub.endpoint)
+        if (err.statusCode === 404 || err.statusCode === 410 || err.statusCode === 401 || err.statusCode === 403) {
+          // The subscription is gone or was made with a different key pair; keeping it
+          // would only fail again next time.
+          console.log("Subscription is no longer usable, deleting:", err.statusCode, sub.endpoint)
           return prisma.pushSubscription.delete({ where: { id: sub.id } })
         } else {
           console.error("Push sending error:", err)
