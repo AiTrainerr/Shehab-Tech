@@ -2,7 +2,7 @@ import { buildPersonNames } from "@/lib/naming"
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { cookies } from "next/headers"
-import JSZip from "jszip"
+import { buildZipStream } from "@/lib/zip-stream"
 
 function getTransformedCloudinaryUrl(url: string, format: string, sampleRate?: number) {
   let transformedUrl = url
@@ -32,6 +32,10 @@ function getTransformedCloudinaryUrl(url: string, format: string, sampleRate?: n
   
   return transformedUrl
 }
+
+// A 405-file WAV archive takes about a minute to assemble; the response is streamed,
+// so the browser starts receiving files immediately.
+export const maxDuration = 300
 
 export async function GET(request: NextRequest) {
   const projectId = request.nextUrl.searchParams.get("projectId")
@@ -91,7 +95,6 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "No recordings found" }, { status: 404 })
     }
 
-    const zip = new JSZip()
 
     // Fetch the application's assigned speakerCode
     const appRecord = await prisma.application.findUnique({
@@ -112,44 +115,47 @@ export async function GET(request: NextRequest) {
     )
     const outerFolderName = built.folder
 
-    // Download each audio file and add to ZIP inside the outer folder
-    await Promise.all(
-      recorded.map(async (sentence, index) => {
-        const rec = sentence.recordings[0]
-        try {
-          const targetFormat = (project.audioFormat || "WAV").toUpperCase()
-          const targetSampleRate = (project as any).sampleRate || rec.sampleRate || 44100
-          
-          const fetchUrl = getTransformedCloudinaryUrl(rec.fileUrl, targetFormat, targetSampleRate)
-          
-          const res = await fetch(fetchUrl)
-          const buffer = await res.arrayBuffer()
-          
-          const innerFilename = built.files[index]
+    // Each file is fetched from Cloudinary as it is written to the stream, a few at a
+    // time, so the first file reaches the browser in about a second instead of after
+    // the whole archive is built in memory.
+    const targetFormat = (project.audioFormat || "WAV").toUpperCase()
+    const items = recorded.map((sentence, index) => {
+      const rec = sentence.recordings[0]
+      const targetSampleRate = (project as any).sampleRate || rec.sampleRate || 44100
+      return {
+        name: `${outerFolderName}/${built.files[index]}`,
+        get: async () => {
+          try {
+            const fetchUrl = getTransformedCloudinaryUrl(rec.fileUrl, targetFormat, targetSampleRate)
+            const res = await fetch(fetchUrl)
+            if (!res.ok) {
+              console.error(`Recording fetch failed for sentence ${sentence.id}: HTTP ${res.status}`)
+              return null
+            }
+            return new Uint8Array(await res.arrayBuffer())
+          } catch (e) {
+            console.error(`Failed to fetch recording for sentence ${sentence.id}:`, e)
+            return null
+          }
+        },
+      }
+    })
 
-          // Place file inside the outer folder: FolderName/filename
-          zip.file(`${outerFolderName}/${innerFilename}`, buffer)
-        } catch (e) {
-          console.error(`Failed to fetch recording for sentence ${sentence.id}:`, e)
-        }
-      })
-    )
-
-    const zipBuffer = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" })
+    const stream = buildZipStream(items, { concurrency: 6 })
 
     // ZIP filename = same as the outer folder name + .zip
     const zipFilename = `${outerFolderName}.zip`
     const sanitizedFilename = zipFilename.replace(/"/g, '')
     const encodedFilename = encodeURIComponent(zipFilename)
 
-    return new NextResponse(zipBuffer as any, {
+    return new Response(stream, {
       headers: {
         "Content-Type": "application/zip",
         "Content-Disposition": `attachment; filename="${sanitizedFilename}"; filename*=UTF-8''${encodedFilename}`,
-        "Content-Length": zipBuffer.byteLength.toString(),
         "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
         "Pragma": "no-cache",
-        "Expires": "0"
+        "Expires": "0",
+        "X-Accel-Buffering": "no"
       }
     })
   } catch (e) {
